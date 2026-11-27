@@ -1,0 +1,5 @@
+# MySQL Connector/Python est le pilote permettant à notre programme Python
+# de se connecter à un serveur MySQL, d'exécuter des requêtes SQL
+# et d'en récupérer les résultats.
+mysql-connector-python==26.10.0
+

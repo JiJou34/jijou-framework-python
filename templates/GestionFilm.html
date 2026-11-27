@@ -1,0 +1,81 @@
+    {# La vue initialise le JavaScript après chargement du DOM ; les données arrivent ensuite par Ajax. #}
+    <script src="{{ url_for('static', filename='js/script_film.js') }}"></script>
+	<script language="JavaScript">
+        $(document).ready(function() {
+            loadFilms();
+        });
+
+    </script>
+
+    
+    {# Le tableau est construit par constructTable(), puis enrichi par DataTables. #}
+    <table id="table_films" border="1"></table>
+    <hr>
+    <h1>Ajout d'un film</h1>
+    
+    
+    {# Le jeton CSRF et l'identifiant caché sont rendus par WTForms ; le JavaScript lit ces champs pour ses POST. #}
+    {{ form.hidden_tag() }}
+
+    {# La boucle réutilise le rendu WTForms et ses erreurs sans écrire chaque champ à la main. #}
+    {% for champ in [form.titre_film, form.date_film, form.duree_film] %}
+        <p>
+            {{ champ.label }}
+            {{ champ() }}
+        </p>
+
+        {% for erreur in champ.errors %}
+            <p>{{ erreur }}</p>
+        {% endfor %}
+    {% endfor %}
+
+    <p>
+        <button onClick="ajoutFilm()" class="btn_action" id="btn_ajouter">AJOUTER</button>
+        &nbsp;&nbsp;&nbsp;
+        <button onClick="majFilm()" class="btn_action hide" id="btn_modifier">MODIFIER</button>
+        &nbsp;&nbsp;&nbsp;
+        <button onClick="clearForm()" class="btn_save hide" id="btn_annuler">ANNULER</button>
+    </p>
+
+    
+    {# Voile partagé par les opérations Ajax : sa visibilité est pilotée par le JavaScript. #}
+    <div class="modalChanged" id="divModalSaving">
+    </div>
+
+    
+    {# La confirmation mémorise le film concerné ; seule sa validation déclenche la suppression. #}
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Confirmer la suppression</h3>
+            <p>Êtes-vous sûr de vouloir supprimer <strong id="film-title">ce film</strong> ?</p>
+            <div class="modal-actions">
+                <button type="button" id="btn-cancel" class="btn_action" onClick="cancelSupprFilm()">Annuler</button>
+                <button type="button" id="btn-confirm" class="btn_save" onClick="supprimFilm()">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    
+    {# Le dialogue natif affiche la recherche et la fiche TMDB ; ces consultations ne modifient pas la base locale. #}
+    <dialog id="tmdb-modal" aria-labelledby="tmdb-title">
+        <button type="button" id="tmdb-close" autofocus>Fermer</button>
+        <h2 id="tmdb-title">Informations TMDB</h2>
+        <p id="tmdb-local"></p>
+        {# Le statut aria-live permet d'annoncer les réponses asynchrones aux outils d'accessibilité. #}
+        <p id="tmdb-message" role="status" aria-live="polite"></p>
+        <div id="tmdb-results"></div>
+        <nav id="tmdb-pagination" aria-label="Pages de résultats TMDB" hidden>
+            <button type="button" id="tmdb-previous">Précédent</button>
+            <span id="tmdb-page"></span>
+            <button type="button" id="tmdb-next">Suivant</button>
+        </nav>
+        <button type="button" id="tmdb-back" hidden>Retour aux résultats</button>
+        <div id="tmdb-detail"></div>
+        {# Le logo et la mention d'attribution accompagnent les informations fournies par TMDB. #}
+        <footer>
+            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+                <img src="{{ url_for('static', filename='images/logo_tmdb.png') }}" class="logo_tmdb" alt="TMDB">
+            </a>
+            <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        </footer>
+    </dialog>

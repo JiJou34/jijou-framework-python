@@ -1,0 +1,25 @@
+# Complement local : docker compose -f compose.yaml -f compose.dev.yaml up -d
+# Le fichier de production reste utilisable seul sur le VPS.
+services:
+  app:
+    environment:
+      CINEMA_DEV: "1"
+    volumes:
+      # Le code est lu directement depuis le poste, sans copie dans l'image.
+      # Le volume /app/logs du fichier principal reste accessible en ecriture.
+      - .:/app:ro
+    # Le polling fonctionne aussi avec les fichiers partages par Docker Desktop.
+    command:
+      - gunicorn
+      - --bind
+      - 0.0.0.0:5000
+      - --workers
+      - "1"
+      - --reload
+      - --reload-engine
+      - poll
+      - --access-logfile
+      - "-"
+      - --error-logfile
+      - "-"
+      - docker_app:app

@@ -1,0 +1,6 @@
+# HTTP en local ; un nom de domaine active automatiquement HTTPS en production.
+{$SITE_ADDRESS:http://localhost} {
+	# Les certificats et leur renouvellement sont geres par Caddy.
+	reverse_proxy app:5000
+	log
+}

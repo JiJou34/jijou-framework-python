@@ -1,0 +1,1 @@
+select * from utilisateur where email_utilisateur = %s

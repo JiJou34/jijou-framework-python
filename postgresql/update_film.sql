@@ -1,0 +1,1 @@
+update film set titre_film=%s, date_film=%s, duree_film=%s where id_film=%s

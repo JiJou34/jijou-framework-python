@@ -1,0 +1,1 @@
+"""Contrôleurs accessibles sans authentification."""

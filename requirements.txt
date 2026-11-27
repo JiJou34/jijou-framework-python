@@ -1,0 +1,45 @@
+# Blinker fournit un système de signaux/événements utilisé par Flask.
+# Il permet à différentes parties d'une application d'être averties lorsqu'un événement se produit.
+blinker==1.9.0
+
+# Click permet de créer des commandes exécutables depuis le terminal.
+# Flask l'utilise notamment pour ses commandes en ligne de commande : flask run, flask routes, etc.
+click==8.5.1
+
+# Flask est le framework Web principal de notre application.
+# Il gère notamment les routes HTTP, les requêtes, les réponses et l'utilisation des templates.
+Flask==3.1.3
+
+# ItsDangerous permet de signer des données afin de détecter leur modification.
+# Flask l'utilise notamment pour sécuriser certaines données comme les cookies de session.
+itsdangerous==2.2.0
+
+# Jinja2 est le moteur de templates utilisé par Flask.
+# Il permet de mélanger HTML et données Python avec des syntaxes telles que :
+# {{ variable }} ou {% for ... %}.
+Jinja2==3.1.6
+
+# MarkupSafe protège les contenus injectés dans les pages HTML.
+# Il échappe notamment certains caractères afin d'éviter qu'une donnée soit interprétée
+# involontairement comme du code HTML.
+MarkupSafe==3.0.4
+
+# Werkzeug constitue une grande partie de la couche Web bas niveau utilisée par Flask.
+# Il gère notamment les requêtes HTTP, les réponses, le routage et le serveur
+# de développement utilisé lorsque nous lançons notre application Flask.
+Werkzeug==3.1.9
+
+# Flask-WTF : integration des formulaires et protection CSRF.
+Flask-WTF==1.3.0
+
+# WTForms : champs et validation des formulaires.
+WTForms==3.3.2
+
+# Client HTTP pour les appels TMDB effectues cote serveur.
+requests==2.34.2
+
+# Validation des adresses e-mail des formulaires WTForms.
+email-validator==2.4.0
+
+# Serveur WSGI utilise dans le conteneur Linux.
+gunicorn==27.0.1; sys_platform == "linux"

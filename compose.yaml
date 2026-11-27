@@ -1,0 +1,129 @@
+services:
+  app:
+    build: .
+    environment:
+      CINEMA_DOCKER: "1"
+      # Le profil doit être choisi dans .env, comme le pilote SQL.
+      CINEMA_PROFILES: ${COMPOSE_PROFILES:?Renseigner COMPOSE_PROFILES dans .env}
+      CINEMA_WEB_BIND: ${WEB_BIND:-127.0.0.1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes:
+      - ./.env:/app/.env:ro
+      - cinema_app_logs:/app/logs
+    # Seul le moteur du profil choisi est attendu ; Compose >= 2.20 requis.
+    depends_on:
+      mysql:
+        condition: service_healthy
+        required: false
+      postgres:
+        condition: service_healthy
+        required: false
+    networks:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:80:80"
+      - "${WEB_BIND:-127.0.0.1}:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - cinema_caddy_data:/data
+      - cinema_caddy_config:/config
+    depends_on:
+      - app
+    networks:
+      - frontend
+    restart: unless-stopped
+
+  mysql:
+    profiles: ["mysql"]
+    networks: [backend]
+    image: mysql:8.4
+    healthcheck:
+      # TCP evite de declarer pret le serveur temporaire d'initialisation.
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysql --protocol=TCP -h 127.0.0.1 -u \"$${MYSQL_USER}\" -D \"$${MYSQL_DATABASE}\" -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DATABASE}
+      MYSQL_USER: ${USER}
+      MYSQL_PASSWORD: ${PASSWORD}
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - cinema_mysql_data:/var/lib/mysql
+      - ./database/cinema_mysql.example.sql:/docker-entrypoint-initdb.d/01-cinema.sql:ro
+    restart: unless-stopped
+
+  phpmyadmin:
+    profiles: ["mysql"]
+    networks: [backend]
+    image: phpmyadmin:5.2.3
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    profiles: ["postgresql"]
+    networks: [backend]
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${DATABASE}
+      POSTGRES_USER: ${USER}
+      POSTGRES_PASSWORD: ${PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - cinema_postgres_data:/var/lib/postgresql
+      - ./database/cinema_postgresql.example.sql:/docker-entrypoint-initdb.d/01-cinema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  pgadmin:
+    profiles: ["postgresql"]
+    networks: [backend]
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:8082:80"
+    volumes:
+      - cinema_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+
+# Sans name explicite, chaque projet possède ses propres volumes.
+volumes:
+  cinema_app_logs:
+  cinema_caddy_data:
+  cinema_caddy_config:
+  cinema_mysql_data:
+
+  cinema_postgres_data:
+
+  cinema_pgadmin_data:

@@ -1,0 +1,21 @@
+{# Page de connexion classique : le navigateur envoie le formulaire au contrôleur connection. #}
+<h1>Connection</h1>
+<form action="{{ url_for('route', page='connection') }}" method="POST">
+	<p>
+		CSRF TOKEN : 
+		{# Choix pédagogique volontaire : le jeton reste visible pour le modifier et observer le rejet du POST côté serveur. #}
+		<input type="text" name="csrf_token" value="{{ csrf_token() }}" size="100">
+	</p>
+	<p>
+		Email : 
+		<input type="text" name="email_utilisateur" id="email_utilisateur" value="">
+	</p>
+	<p>
+		Mot de passe : 
+		{# Le masquage protège l'affichage à l'écran ; la vérification du mot de passe haché appartient au contrôleur. #}
+		<input type="password" name="mdp_utilisateur" id="mdp_utilisateur" value="">
+	</p>
+	<p>
+		<button type="submit" class="btn_action">SE CONNECTER</button>
+	</p>
+</form>

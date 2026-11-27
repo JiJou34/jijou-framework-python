@@ -1,0 +1,45 @@
+{# Gabarit commun : les vues sont composées avec include, sans répéter la structure HTML. #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    
+    <meta charset="UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <title>Gestion - Cinéma</title>
+
+    {# jQuery précède DataTables ; les styles applicatifs arrivent ensuite pour pouvoir personnaliser le composant. #}
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script> 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/datatables.min.css') }}"> 
+    <script src="{{ url_for('static', filename='js/datatables.min.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"> 
+
+    
+</head>
+
+<body>
+    <header>
+        {% include "header.html" %}
+    </header>
+    {# La session choisit le menu affiché ; l'autorisation d'accès reste contrôlée côté serveur. #}
+    <nav>
+{% if 'user_id' in session %}
+        {% include "nav.html" %}
+{% else %}
+        {% include "nav_public.html" %}
+{% endif %}
+    </nav>
+    <aside>
+        {% include "aside.html" %}
+    </aside>
+    <section>
+        
+        {# template_page est déterminé par le routeur. include rend cette vue avec le contexte results et form. #}
+        {% include template_page %}
+    </section>
+    <footer>
+        {% include "footer.html" %}
+    </footer>
+</body>
+</html>

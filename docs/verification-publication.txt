@@ -1,0 +1,37 @@
+VÉRIFICATION AVANT PUBLICATION — 27 NOVEMBRE 2026
+
+Périmètre : copie de recette du framework, sans commit ni publication.
+
+Tests exécutés sur le code local monté dans des conteneurs Python Linux :
+- MySQL : 285 réussis, aucun échec (10,08 secondes).
+- PostgreSQL : 283 réussis, 2 ignorés, aucun échec (10,30 secondes).
+- Les deux cas ignorés portent sur GET_LOCK, spécifique à MySQL.
+- Tests JavaScript complémentaires via Node : 5 réussis, aucun échec.
+
+Les rapports détaillés tests_mysql.txt et tests_postgresql.txt sont actualisés
+localement et exclus de Git. Les tests SQL utilisent des simulations : aucune
+base réelle n'a été modifiée. Les tests JavaScript simulent l'interface ; ils
+ne remplacent pas un essai dans le navigateur.
+
+Publication et secrets :
+- README.md et CHANGELOG.md créés ; version 1.0.0 encore en préparation.
+- .env.example restauré à partir du modèle anonymisé du projet de référence.
+- Exclusions Git et Docker élargies à .env*, avec exception .env.example.
+- Vérification avec les règles Git réelles dans un dépôt temporaire séparé :
+  .env, .env2, .env.backup, clés, journaux/rapports et dumps privés exclus ;
+  .env.example et les schémas .example.sql publiables.
+- Recherche sur 107 fichiers alors publiables : aucune correspondance avec
+  les secrets configurés de 12 caractères ou plus ni avec les formats
+  recherchés (clés privées, jetons GitHub, identifiants AWS et JWT).
+- Ce contrôle ciblé n'est pas une garantie exhaustive d'absence de secrets.
+- Le dossier de recette n'a pas de dépôt Git : aucun historique à auditer ici.
+  Un éventuel historique importé ultérieurement devra être contrôlé séparément.
+- Validation Compose réussie avec le modèle .env.example.
+- Liens locaux du README et du CHANGELOG vérifiés.
+
+Restent propres à la publication et au déploiement :
+- choix de la licence par l'auteur ;
+- contrôle des fichiers réellement ajoutés à Git avant le premier commit ;
+- validation du DNS, du certificat HTTPS et de la recette sur le VPS.
+
+Aucune base, aucun volume de données et aucun secret réel n'ont été modifiés.

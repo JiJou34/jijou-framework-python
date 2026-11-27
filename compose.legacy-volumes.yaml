@@ -1,0 +1,12 @@
+# Transition uniquement pour cette ancienne installation, jamais pour un nouveau projet.
+# Les volumes external ne sont pas supprimés par docker compose down -v.
+volumes:
+  cinema_mysql_data:
+    external: true
+    name: cinema_mysql_data
+  cinema_postgres_data:
+    external: true
+    name: cinema_postgres_data
+  cinema_pgadmin_data:
+    external: true
+    name: cinema_pgadmin_data

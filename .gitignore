@@ -1,0 +1,73 @@
+# Configuration locale et secrets
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Environnements Python et caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+/tests/.pytest*/
+junit*.xml
+
+# Journaux et rapports locaux
+/logs/
+*.log
+*.log.*
+/tests.txt
+/tests_mysql.txt
+/tests_postgresql.txt
+
+# Dumps locaux : seuls les schémas anonymes d'exemple sont publiés
+/database/*.sql
+!/database/*.example.sql
+*.sql.gz
+*.sql.zip
+*.dump
+*.backup
+
+# Construction et dépendances
+build/
+dist/
+*.egg-info/
+node_modules/
+
+# Archives et sauvegardes manuelles
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.bak
+*.old
+*~
+*.swp
+*.swo
+
+# Réglages locaux des éditeurs et assistants
+.vscode/
+.idea/
+.codex/
+.agents/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Clés sans extension et dossiers de certificats locaux
+.ssh/
+id_rsa
+id_ed25519

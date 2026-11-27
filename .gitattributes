@@ -1,0 +1,13 @@
+# Normalise les fins de ligne des fichiers texte détectés par Git.
+* text=auto
+*.py text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.example text eol=lf
+*.png binary
+*.gif binary

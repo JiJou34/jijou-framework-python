@@ -1,0 +1,62 @@
+
+{# Le contrôleur décide si l'initialisation est ouverte. La présence du formulaire ne remplace pas le contrôle SQL à l'envoi. #}
+{% if results.initialisation %}
+    <h1>Créer le premier compte</h1>
+    <p>Bienvenue ! Renseignez vos informations pour commencer à utiliser l'application.</p>
+
+    
+    {# Le POST revient au même contrôleur ; Flask-WTF conserve les erreurs et les valeurs publiques si la validation échoue. #}
+    <form action="{{ url_for('route', page='index') }}" method="POST">
+        
+        {# Le jeton CSRF associe la soumission à la session du navigateur. #}
+        {{ form.hidden_tag() }}
+
+        
+        {# Jinja décompose chaque paire en champ et aide de saisie ; le même bloc rend les quatre champs. #}
+        {% for champ, completion in [
+            (form.pseudo_utilisateur, 'nickname'),
+            (form.email_utilisateur, 'email'),
+            (form.mdp_utilisateur, 'new-password'),
+            (form.confirmation_mdp, 'new-password')
+        ] %}
+            <p>
+                {{ champ.label }}<br>
+                {{ champ(autocomplete=completion, aria_describedby=champ.id ~ '-erreurs') }}
+            </p>
+            {# L'opérateur ~ construit l'identifiant référencé par aria-describedby ; les erreurs restent associées à leur champ. #}
+            <div id="{{ champ.id }}-erreurs" role="alert">
+                {% for erreur in champ.errors %}
+                    <p>{{ erreur }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        
+        <p>Choisissez un mot de passe entre {{ config.get("PASSWORD_MIN_LENGTH", 15) }} et 128 caractères.</p>
+
+        
+        {# is defined évite d'accéder à un champ absent lorsque la protection CSRF est désactivée dans un contexte de test. #}
+        {% if form.csrf_token is defined %}
+        {% for erreur in form.csrf_token.errors %}
+            <p role="alert">{{ erreur }}</p>
+        {% endfor %}
+
+        {% endif %}
+
+        
+        <p>{{ form.creer_compte(class_='btn_action') }}</p>
+    </form>
+{% else %}
+    <h1>Accueil du site</h1>
+
+    
+    {# Les messages du contrôleur sont échappés automatiquement par Jinja, comme les valeurs des champs. #}
+    {% if results.message %}
+        <p role="status">{{ results.message }}</p>
+    {% endif %}
+
+    
+    <p>
+        <button onClick="window.location.href='{{ url_for('route', page='login') }}'" class="btn_action">Se connecter</button>
+    </p>
+{% endif %}

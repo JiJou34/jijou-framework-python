@@ -1,0 +1,3 @@
+# Outils de développement et de test, indépendants du moteur SQL.
+# À installer en complément des dépendances applicatives et du pilote choisi.
+pytest==9.2.0

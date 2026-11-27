@@ -1,0 +1,21 @@
+{# Menu réservé à l'affichage d'une session connectée par le gabarit commun. #}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+	<div>
+        <p>
+            <button onClick="window.location.href='{{ url_for('route', page='GestionFilm') }}'" class="btn_action">Gestion des films</button>	
+        </p>
+	</div>
+    <div>
+        <p>
+            {# Le pseudo provient de la session validée à la connexion ; Jinja échappe son contenu HTML. #}
+            Bonjour {{ session['pseudo_utilisateur'] }} !
+        </p>
+    </div>
+    <div>
+            {# La déconnexion modifie la session : POST et CSRF empêchent un déclenchement externe. #}
+            <form action="{{ url_for('route', page='logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn_save">Se déconnecter</button>
+            </form>
+    </div>
+</div>

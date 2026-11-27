@@ -1,0 +1,143 @@
+DOCKER ET PUBLICATION — REPÈRES POUR LES STAGIAIRES CDA
+
+1. Comprendre les composants
+
+Une image Docker contient Python, les dépendances et une copie du code.
+Un conteneur est une exécution de cette image. Reconstruire une image ne
+modifie pas automatiquement un conteneur déjà lancé.
+
+Gunicorn est le serveur WSGI : il transmet les requêtes HTTP à l'application
+Flask. Le serveur intégré de Flask est destiné au développement. Nous gardons
+un worker Gunicorn, car la rotation actuelle du journal est prévue pour un
+processus applicatif. Ne pas augmenter ce nombre sans revoir la journalisation.
+
+Caddy est le reverse proxy : il reçoit les requêtes du navigateur, puis les
+transmet à Gunicorn sur le réseau Docker. Il gère le certificat HTTPS et son
+renouvellement. HTTPS chiffre les échanges navigateur/serveur ; il ne remplace
+ni la validation des formulaires ni les contrôles d'autorisation.
+
+Les réseaux frontend et backend permettent aux services de se retrouver par
+leur nom. Caddy contacte app:5000 ; Flask contacte mysql:3306 ou postgres:5432.
+Le port Windows localhost:3308 est une porte d'entrée vers MySQL, tandis que
+3306 est le port interne utilisé entre conteneurs. Les ports des interfaces
+d'administration restent limités à l'hôte.
+
+Un volume conserve des données indépendamment de la durée de vie d'un
+conteneur. Ici, bases, journaux et certificats ont leurs volumes.
+Un bind mount rend un fichier ou un dossier de l'hôte visible dans le conteneur.
+En développement, le code est monté en lecture seule ; les journaux restent
+inscriptibles dans leur propre volume.
+
+Un healthcheck vérifie la disponibilité d'un service. depends_on avec
+service_healthy retarde le lancement de Flask jusqu'à disponibilité du moteur
+sélectionné ; cela ne remplace pas la gestion d'une panne pendant l'exécution.
+
+Un profil Compose sélectionne un groupe de services. COMPOSE_PROFILES et
+DB_DRIVER doivent être identiques : mysql ou postgresql. Choisir le profil
+uniquement dans .env ; ne pas ajouter un autre profil avec --profile.
+Le programme refuse une incohérence de configuration. Les identifiants SQL
+restent communs : USER, PASSWORD et DATABASE.
+
+2. Travailler en développement
+
+Dans .env : APP_ENV=development, WEB_BIND=127.0.0.1,
+SITE_ADDRESS=http://localhost et COOKIE_SECURE=false.
+
+Pour un NOUVEAU projet :
+  docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+
+Après le premier build, ne pas reconstruire pour du HTML, CSS, JS ou Python.
+Gunicorn recharge les modules Python modifiés ; Jinja recharge les templates.
+Le stagiaire enregistre ses fichiers puis actualise le navigateur.
+Les changements de requirements ou du Dockerfile nécessitent un nouveau build.
+Les réglages Compose nécessitent de réappliquer up -d. Après changement du .env,
+redémarrer app : les options sont lues au chargement des modules Python.
+
+Le mode développement évite le cache HTTP sans activer le débogueur Flask.
+La production utilise compose.yaml seul et le code contenu dans l'image.
+
+3. Installer le premier compte sans l'exposer sur Internet
+
+La création du premier compte est fermée par défaut :
+  INITIALISATION_AUTORISEE=false
+
+Pour une installation neuve :
+- conserver WEB_BIND=127.0.0.1 et SITE_ADDRESS=http://localhost ;
+- choisir APP_ENV=production si ce compte est destiné au VPS ;
+- mettre temporairement INITIALISATION_AUTORISEE=true et COOKIE_SECURE=false ;
+- démarrer les services et créer le compte depuis http://localhost ;
+- sur un VPS, utiliser un tunnel SSH, sans ouvrir le site au public :
+    ssh -L 8080:127.0.0.1:80 utilisateur@vps
+  puis ouvrir http://localhost:8080 depuis son poste ;
+- remettre INITIALISATION_AUTORISEE=false et redémarrer app avant publication.
+
+Le programme refuse une initialisation autorisée avec une écoute Docker publique.
+Une table déjà remplie interdit toujours la création d'un second compte par
+l'accueil, même si l'option reste temporairement activée.
+
+Le TP accepte 4 à 128 caractères avec APP_ENV=development. La production
+exige 15 à 128 caractères à la création du compte. Les comptes et hachages
+existants ne sont pas modifiés : ne pas réutiliser un compte de TP à mot de
+passe court en production.
+
+Pour rendre le VPS public après initialisation :
+  APP_ENV=production
+  INITIALISATION_AUTORISEE=false
+  SITE_ADDRESS=cinema.votre-domaine.fr
+  WEB_BIND=0.0.0.0
+  COOKIE_SECURE=true
+
+Le DNS doit pointer vers le VPS et les ports TCP 80/443 doivent être ouverts.
+Caddy reçoit les requêtes publiques ; Gunicorn n'a pas de port publié.
+
+4. Préserver les données lors du changement des noms Docker
+
+Les nouveaux conteneurs et volumes sont préfixés par le nom du projet Compose.
+Deux projets doivent avoir des noms différents (dossiers distincts ou option
+-p). Les ports publiés doivent également être distincts pour les exécuter
+simultanément ; le préfixe de projet ne résout pas les conflits de ports.
+
+ATTENTION : les données actuelles restent dans les anciens volumes :
+  cinema_mysql_data
+  cinema_postgres_data
+  cinema_pgadmin_data
+
+Le nouveau compose.yaml seul utilisera d'autres volumes, initialement vides.
+Aucun volume existant n'a été supprimé ou migré par ces corrections.
+Ne pas lancer down -v, docker volume prune ou une suppression de volumes.
+Sauvegarder les deux bases avant toute migration.
+
+Pour continuer à utiliser les anciens volumes pendant la transition :
+  docker compose -f compose.yaml -f compose.dev.yaml -f compose.legacy-volumes.yaml up -d
+
+Sur une ancienne installation de production, omettre compose.dev.yaml.
+Le fichier legacy déclare les anciens volumes comme external : Compose ne
+les gère pas comme des volumes à créer ou supprimer. Cette variante est
+réservée à l'installation historique, pas aux projets des stagiaires.
+
+Pour migrer vers les volumes préfixés, prévoir une sauvegarde SQL vérifiée,
+une fenêtre sans écritures, puis une restauration dans le nouveau projet.
+Les anciens volumes doivent rester conservés jusqu'à validation complète.
+
+5. Schémas SQL et bases existantes
+
+Les dumps MySQL utilisent utf8mb4 pour toutes les tables. Dans les deux moteurs,
+une contrainte UNIQUE interdit les adresses e-mail dupliquées. La comparaison
+respecte la collation du moteur : ce n'est pas une normalisation universelle
+de la casse des adresses e-mail.
+
+Les dumps .example.sql initialisent seulement une base neuve. Modifier ces
+fichiers ne modifie pas une base existante. Pour les données actuelles, une
+migration séparée devra rechercher les doublons puis ajouter la contrainte,
+et convertir les tables MySQL après sauvegarde et vérification de l'encodage.
+Aucune correction automatique ni suppression de doublons n'a été exécutée.
+
+6. Exécuter les tests sans utiliser les vraies bases
+
+Les tests unitaires remplacent les accès SQL par des simulations. Ils peuvent
+être exécutés dans des conteneurs temporaires avec le code monté :
+  docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps app python -m pytest tests -q -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=mysql
+  docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps app python -m pytest tests -q -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=postgresql
+
+Ces tests ne remplacent pas une recette de connexion/CRUD sur les deux moteurs
+ni la vérification HTTPS avec le véritable nom de domaine.

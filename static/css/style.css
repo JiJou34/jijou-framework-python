@@ -1,0 +1,291 @@
+/* Styles de l'application pédagogique CDA.
+ * Les sections suivent l'ordre existant : il participe à la cascade CSS.
+ * Les propriétés et leurs valeurs sont conservées, y compris les redondances.
+ */
+
+/* 1. Typographie générale */
+
+html, body {
+    font-family: 'AdobeClean-Regular';
+}
+
+/* 2. Tableau DataTables — alternance des lignes */
+
+/* Les priorités !important maintiennent ces couleurs face aux styles du composant DataTables. */
+/* L'alternance suit l'ordre des lignes affichées après tri et pagination. */
+#table_films tbody tr:nth-child(odd) > td {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+#table_films tbody tr:nth-child(even) > td {
+    background-color: #28a745 !important;
+    color: #ffffff !important;
+}
+
+/* Supprime la surcouche visuelle appliquée aux cellules par DataTables. */
+#table_films tbody tr > td {
+    box-shadow: none;
+}
+
+/* Les commandes de pagination sont maintenant des boutons. */
+#table_films_wrapper .dt-paging .dt-paging-button {
+    background: #28a745;
+    color: #ffffff !important;
+    border: 2px solid #28a745;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-weight: bold;
+}
+
+#table_films_wrapper .dt-paging .dt-paging-button:not(.disabled):hover {
+    background: #ffffff;
+    color: #28a745 !important;
+    border-color: #28a745;
+}
+
+#table_films_wrapper .dt-paging .dt-paging-button.current {
+    background: #19692c;
+    color: #ffffff !important;
+    border-color: #19692c;
+}
+
+#table_films_wrapper .dt-paging .dt-paging-button.disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* 3. Champs et contrôles de formulaire */
+
+input {
+    border: 1px solid #28a745;
+    height: 28px;
+    border-radius: 4px 4px 4px 4px;
+}
+
+/* Le champ de recherche reprend les propriétés communes ; la marge lui est spécifique. */
+input[type=search] {
+    margin-bottom: 10px;
+}
+
+select {
+    border: 1px solid #28a745;
+    height: 32px;
+    border-radius: 4px 4px 4px 4px;
+    margin-bottom: 10px;
+}
+
+/* 4. Dimensions par défaut des icônes */
+
+img {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+
+/* 5. Liens, boutons et états de survol */
+
+a {
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 4px 4px 4px 4px;
+    cursor: pointer;
+    background-color: #28a745;
+    color: white !important;
+    border: 2px solid #28a745;
+    padding: 8px 16px;
+}
+
+button {
+    text-decoration: none;
+    font-family: Verdana, Arial;
+    font-weight: bold;
+    border-radius: 4px 4px 4px 4px;
+    cursor: pointer;
+    height: 40px;
+}
+
+.btn_action {
+    background-color: #5bd39a;
+    color: white;
+    border: 2px solid #5bd39a;
+}
+
+.btn_action:hover {
+    background-color: White;
+    color: #5bd39a;
+    border: 2px solid #5bd39a;
+    transition-duration: 2s;
+}
+
+.btn_save {
+    background-color: #ff0000;
+    color: white;
+    border: 2px solid #ff0000;
+}
+
+.btn_save:hover {
+    background-color: White;
+    color: #ff0000;
+    border: 2px solid #ff0000;
+    transition-duration: 1s;
+}
+
+/* 6. Visibilité des commandes */
+
+/* Les actions JavaScript alternent les commandes d'ajout et de modification. */
+.hide {
+    display: none;
+}
+
+/* 7. Indicateur des opérations Ajax */
+
+#divModalSaving {
+    background-image: url(../images/chargement.gif);
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 1000;
+}
+
+/* Le voile couvre la page pendant les échanges Ajax et reste masqué hors chargement. */
+.modalChanged {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+/* 8. Confirmation de suppression */
+
+/* Le JavaScript active l'affichage flex pour centrer la confirmation au-dessus de la page. */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-box {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    font-family: sans-serif;
+}
+
+.modal-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* 9. Consultation TMDB — logo, modale, résultats et fiche */
+
+.logo_tmdb {
+    width: 90px;
+    height: inherit;
+    vertical-align: middle;
+    margin-left: 5px;
+}
+
+/* Ces sélecteurs restent limités à TMDB pour ne pas modifier la confirmation de suppression. */
+#tmdb-modal {
+    width: min(800px, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    border: 0;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+/* Le navigateur crée ce fond lorsque le dialogue natif est ouvert avec showModal(). */
+#tmdb-modal::backdrop {
+    background: rgba(0, 0, 0, .65);
+}
+
+/* Préserve l'attribut hidden même lorsqu'une autre règle impose un affichage flex ou grid. */
+#tmdb-modal [hidden] {
+    display: none !important;
+}
+
+#tmdb-close {
+    float: right;
+}
+
+#tmdb-results {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#tmdb-modal .tmdb-choice {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: auto;
+    padding: 12px;
+    text-align: left;
+    width: 100%;
+}
+
+#tmdb-modal img.tmdb-poster {
+    width: 100px;
+    height: auto;
+    max-height: 150px;
+    object-fit: contain;
+    cursor: default;
+}
+
+#tmdb-detail {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* La fiche utilise une affiche plus grande que les boutons de résultats. */
+#tmdb-detail img.tmdb-poster {
+    width: 180px;
+    max-height: 270px;
+}
+
+#tmdb-modal footer {
+    margin-top: 24px;
+    border-top: 1px solid #ccc;
+    padding-top: 12px;
+    font-size: .85em;
+}
+
+#tmdb-modal footer img {
+    width: 90px;
+    height: auto;
+}
+
+#tmdb-pagination {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Personnalisation des commandes TMDB après les règles générales des boutons. */
+#tmdb-back, #tmdb-close {
+    background-color: #28a745;
+    color: white;
+    border: 2px solid #28a745;
+    border-radius: 4px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+

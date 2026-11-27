@@ -1,0 +1,2 @@
+# Psycopg 3 : pilote PostgreSQL avec les bibliothèques binaires précompilées.
+psycopg[binary]==3.3.9

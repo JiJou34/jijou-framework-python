@@ -1,0 +1,44 @@
+# Les environnements Windows ne doivent pas entrer dans l'image Linux.
+venv/
+.venv/
+
+# Fichiers générés par Python et les outils de test.
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+**/.pytest_tmp/
+.coverage
+htmlcov/
+tests*.txt
+
+# Les secrets seront fournis au conteneur lors de son démarrage.
+.env*
+!.env.example
+
+# Les journaux sont produits à l'exécution.
+logs/
+
+# Métadonnées et réglages locaux.
+.git/
+.vscode/
+.idea/
+
+# Les dumps restent sur l'hôte et sont montés dans les conteneurs SQL.
+database/
+
+# Archives locales.
+*.zip
+*.7z
+
+# Résidus de tests, clés privées et journaux présents hors des dossiers habituels.
+tests/.pytest*/
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/id_rsa
+**/id_ed25519
+**/*.log
+**/*.log.*
+.ssh/
