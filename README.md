@@ -2,7 +2,11 @@
 
 Framework pédagogique destiné aux stagiaires **CDA — Concepteur Développeur d’Applications**. L’application de référence permet de gérer des films et de consulter des informations complémentaires via TMDB.
 
-**Version 1.0.0 en préparation de publication.** Le dépôt et sa release ne sont pas encore publiés.
+## Version actuelle — V1.0.0
+
+Le premier commit sur la branche `main` est publié sur GitHub dans un **dépôt privé**. La release **v1.0.0 est en préparation** et cette version est désormais **gelée fonctionnellement**. Le répertoire de travail officiel est `jijou-framework-python`.
+
+La recette fonctionnelle en environnement **Docker local a été validée avec MySQL et PostgreSQL**. Le déploiement dynamique sur VPS avec Gunicorn et Caddy reste facultatif et n’a pas encore fait l’objet d’une recette en production.
 
 ## Fonctionnalités
 
@@ -163,6 +167,8 @@ Un contrôleur expose `execute()` et peut déclarer `METHODES_HTTP` et `FORMAT_R
 
 ## Préparer un VPS
 
+**Option facultative, non encore validée par une recette en production.** Cette procédure conserve le déploiement dynamique de l’application Flask avec Gunicorn et Caddy ; elle est distincte de la recette Docker locale validée.
+
 Créer le premier compte avant d’exposer le site : conserver l’écoute locale, choisir `APP_ENV=production`, ouvrir temporairement l’initialisation et utiliser si besoin un tunnel SSH. La procédure détaillée se trouve dans [docs/docker.txt](docs/docker.txt).
 
 Après création du compte :
@@ -195,4 +201,27 @@ Les modifications des dumps ne migrent pas les bases déjà créées. La convers
 
 Le `.env`, ses copies, les clés privées, les journaux, les rapports locaux et les dumps contenant des données sont exclus. Seuls `.env.example` et les dumps `.example.sql` sont destinés à être publiés. Ne jamais mettre de vrais secrets dans ces modèles.
 
-Voir [CHANGELOG.md](CHANGELOG.md) pour le contenu de la version préparée. Aucune licence de réutilisation n’a encore été choisie ; elle devra être définie par l’auteur avant diffusion.
+Le code est déjà publié dans un dépôt GitHub privé ; la release v1.0.0 reste à préparer. Voir [CHANGELOG.md](CHANGELOG.md) pour le contenu de cette version. Aucune licence de réutilisation n’a encore été choisie ; elle devra être définie par l’auteur avant diffusion.
+
+## Évolutions prévues — V1.1.0
+
+Les évolutions suivantes sont envisagées et **ne sont pas encore implémentées** :
+
+- Récupération d’affiches de films via une API externe, stockage local des images et enregistrement de leur chemin en base de données.
+- Génération d’un catalogue cinéma statique à partir des données SQL et de templates Jinja.
+- Publication du catalogue sur GitHub Pages.
+- Automatisation de la publication via GitHub Actions (CI/CD).
+
+L’objectif est de permettre à chaque stagiaire de publier le résultat de son travail sans nécessiter d’hébergement applicatif payant.
+
+## Perspectives pédagogiques — Second projet
+
+Un futur projet pédagogique distinct pourra s’appuyer sur ce framework pour aborder :
+
+- La création d’une API REST fournisseur de données.
+- L’authentification par Bearer Token et le cycle de vie des jetons : génération, stockage sécurisé, expiration et révocation.
+- La tokenisation de données et la gestion des CORS.
+- Les tests et la documentation d’API avec Postman.
+- La communication entre deux applications indépendantes sous Docker.
+
+Ces perspectives sont **hors périmètre de la V1.0.0 et de la V1.1.0** et ne constituent pas des fonctionnalités déjà implémentées.
