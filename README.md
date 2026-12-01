@@ -124,6 +124,72 @@ Renseigner `TMDB_API_JETON` ou `TMDB_API_KEY` dans `.env`, puis redémarrer `app
 
 Les recherches TMDB sont déclenchées depuis le listing des films. L’absence de clé n’empêche pas le CRUD local.
 
+## Générer le catalogue statique — V1.1.0
+
+Le générateur autonome réutilise les pilotes SQL et Jinja, sans démarrer Flask.
+Préparer `.env` depuis `.env.example` et démarrer le moteur choisi comme indiqué
+plus haut. Puis lancer, depuis la racine du projet :
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -T app python generer_catalogue.py
+```
+
+Pour une installation sans image applicative construite, exécuter d’abord
+`docker compose build app`. La base choisie doit déjà être disponible ;
+`--no-deps` évite de démarrer d’autres services implicitement.
+
+Ouvrir ensuite `dist/index.html` dans le navigateur : le catalogue contient
+uniquement du HTML, du CSS et des images locales. Flask et les bases peuvent
+être arrêtés pour le consulter. Aucun appel JavaScript ou API n’est nécessaire.
+
+```text
+dist/
+├── index.html
+└── assets/
+    ├── catalogue.css
+    └── images/
+        ├── sans-affiche.svg
+        └── film-<id>.<extension>  (si une affiche locale est fournie)
+```
+
+**`dist/` est réservé au générateur : son contenu précédent est remplacé.**
+La lecture SQL, la préparation des images et le rendu sont terminés avant ce
+remplacement. Une erreur pendant la copie finale peut cependant laisser un
+résultat incomplet : ne pas publier après un échec (code de sortie 1).
+Une interruption brutale peut laisser `dist/.generation-en-cours` ; supprimer
+ce dossier vide uniquement après avoir vérifié qu’aucune génération ne tourne.
+
+Les requêtes `mysql/select_catalogue.sql` et `postgresql/select_catalogue.sql`
+retournent actuellement `NULL AS chemin_affiche` : tous les films utilisent
+l’image générique. Les stagiaires pourront remplacer cette expression par leur
+future colonne de chemin, relatif à `static/images/affiches/` (ex. `film-42.jpg`).
+Le générateur accepte JPEG, PNG et WebP locaux et refuse les chemins sortants.
+Il vérifie la signature élémentaire du format, mais ne décode ni ne nettoie les
+métadonnées des images : l’exercice de préparation des affiches devra en tenir
+compte. Il ne télécharge aucune affiche et n’écrit aucune donnée SQL.
+
+Depuis l’administration, le bouton **Générer mon site** produit le même export.
+Il appelle `/GenererSite` en POST avec le jeton CSRF de la session. Le contrôleur
+privé appelle directement `generer_catalogue()` ; le routeur renvoie le nombre
+de films au JavaScript sous forme de JSON. Le bouton reste désactivé pendant
+la requête. Le verrou du générateur protège également les appels concurrents
+provenant du terminal ou d’autres sessions.
+
+En cas de succès, ouvrir ou recharger manuellement `dist/index.html`. En cas
+d’échec, consulter `logs/app.log` : les détails techniques restent dans le
+journal, tandis que l’interface affiche un message public. Ne pas publier un
+export après un échec. Le terminal conserve son message d’erreur et son code
+de sortie non nul. L’export reste synchrone : un très gros catalogue peut
+atteindre le délai maximal de Gunicorn.
+
+Pour une recette rapide : générer une base sans film, puis ajouter, modifier
+et supprimer un film en régénérant après chaque opération. Vérifier le nombre
+annoncé et le contenu de `dist/index.html`. Dans les outils réseau du navigateur,
+une requête sans jeton CSRF valide doit être rejetée ; une session non authentifiée
+ne doit pas pouvoir générer de catalogue.
+
+La publication GitHub Pages et son automatisation restent hors de cette étape.
+
 ## Journaux et diagnostic
 
 Le journal applicatif est **dans le volume Docker**, à `/app/logs/app.log`. Il ne correspond pas au fichier `logs/app.log` visible sur le poste.
@@ -205,10 +271,9 @@ Le code est déjà publié dans un dépôt GitHub privé ; la release v1.0.0 res
 
 ## Évolutions prévues — V1.1.0
 
-Les évolutions suivantes sont envisagées et **ne sont pas encore implémentées** :
+Le générateur autonome décrit ci-dessus est disponible sur la version de développement. Les évolutions suivantes restent **non implémentées** :
 
 - Récupération d’affiches de films via une API externe, stockage local des images et enregistrement de leur chemin en base de données.
-- Génération d’un catalogue cinéma statique à partir des données SQL et de templates Jinja.
 - Publication du catalogue sur GitHub Pages.
 - Automatisation de la publication via GitHub Actions (CI/CD).
 
@@ -225,3 +290,42 @@ Un futur projet pédagogique distinct pourra s’appuyer sur ce framework pour a
 - La communication entre deux applications indépendantes sous Docker.
 
 Ces perspectives sont **hors périmètre de la V1.0.0 et de la V1.1.0** et ne constituent pas des fonctionnalités déjà implémentées.
+
+
+### Séparation entre noyau et fonctionnalités métier
+
+Le dossier `Framework/` contient le noyau réutilisable. Les routes propres à
+l'application restent hors de ce dossier. L'aperçu `/catalogue/<fichier>` est
+ainsi défini dans `Controllers/private/ConsulterCatalogue.py`, au sein d'un
+Blueprint Flask enregistré dans `app.py`. Le lancement local et Gunicorn
+(via `docker_app.py`) passent tous deux par cet assemblage.
+
+Le Blueprint conserve un contrôle explicite de session : le nom du dossier
+`private` ne protège pas à lui seul une route Flask. Seuls les fichiers du
+catalogue autorisés sont servis, avec vérification des chemins et sans cache.
+Le lien « Voir le catalogue » réutilise l'onglet nommé `target_catalogue`.
+
+
+### Migration des variables techniques Docker
+
+Les variables internes sont désormais `APP_DOCKER`, `APP_PROFILES` et
+`APP_WEB_BIND`. Compose les transmet automatiquement ; les paramètres utilisateur
+`COMPOSE_PROFILES` et `WEB_BIND` du `.env` restent inchangés. Aucun alias des
+anciens noms n'est conservé. Une installation personnalisée doit adapter les
+variables qu'elle injecte directement dans le conteneur.
+
+En développement, arrêter uniquement `app` avant de mettre à jour le code monté,
+puis recréer ce service pour renouveler son environnement :
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml stop app
+# Mettre à jour les fichiers, puis :
+docker compose -f compose.yaml -f compose.dev.yaml up -d --no-deps --force-recreate app
+```
+
+En production, reconstruire également l'image avec `--build`. Un simple
+`restart` ne renouvelle pas les variables d'environnement. Ne supprimer aucun
+volume : cette migration ne change ni les bases ni leurs données.
+
+Le nom interne du gestionnaire de journal devient `application_fichier`
+(`LOG_HANDLER_NAME`). Le fichier reste `logs/app.log`, avec la même rotation.

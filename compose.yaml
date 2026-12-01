@@ -2,10 +2,10 @@ services:
   app:
     build: .
     environment:
-      CINEMA_DOCKER: "1"
+      APP_DOCKER: "1"
       # Le profil doit être choisi dans .env, comme le pilote SQL.
-      CINEMA_PROFILES: ${COMPOSE_PROFILES:?Renseigner COMPOSE_PROFILES dans .env}
-      CINEMA_WEB_BIND: ${WEB_BIND:-127.0.0.1}
+      APP_PROFILES: ${COMPOSE_PROFILES:?Renseigner COMPOSE_PROFILES dans .env}
+      APP_WEB_BIND: ${WEB_BIND:-127.0.0.1}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     volumes:
       - ./.env:/app/.env:ro

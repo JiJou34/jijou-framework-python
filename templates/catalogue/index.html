@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalogue cinéma — JiJou Framework</title>
+    {# Un chemin relatif fonctionne aussi dans un sous-répertoire d'hébergement. #}
+    <link rel="stylesheet" href="assets/catalogue.css">
+</head>
+<body>
+    <header>
+        <p>JiJou Framework</p>
+        <h1>Catalogue cinéma</h1>
+        <p>{{ films | length }} film(s) à découvrir</p>
+    </header>
+    <main>
+        {# Les titres sont échappés par Jinja : les données ne deviennent pas du HTML. #}
+        {% if films %}
+        <div class="catalogue">
+            {% for film in films %}
+            <article>
+                <img src="{{ film.affiche }}" alt="Affiche : {{ film.titre }}" width="300" height="450" loading="lazy">
+                <div class="fiche">
+                    <h2>{{ film.titre }}</h2>
+                    <p>Date : {{ film.date }}</p>
+                    <p>Durée : {{ film.duree }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>Aucun film n’est disponible pour le moment.</p>
+        {% endif %}
+    </main>
+    <footer>Catalogue généré avec JiJou Framework.</footer>
+</body>
+</html>

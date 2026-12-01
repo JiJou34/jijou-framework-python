@@ -42,3 +42,6 @@ tests/.pytest*/
 **/*.log
 **/*.log.*
 .ssh/
+
+# Le catalogue est un résultat local, pas une source de l’image applicative.
+dist/

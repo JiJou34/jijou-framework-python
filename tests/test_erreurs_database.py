@@ -91,7 +91,7 @@ def test_pilote_facultatif(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, abse
         assert "DETAIL_CACHE" not in reponse.text
     finally:
         for gestionnaire in list(app.logger.handlers):
-            if gestionnaire.name == "cinema_fichier":
+            if gestionnaire.name == "application_fichier":
                 app.logger.removeHandler(gestionnaire)
                 gestionnaire.close()
 
@@ -106,7 +106,7 @@ def test_dependance_cassee_non_masquee(monkeypatch: pytest.MonkeyPatch, tmp_path
             GestionErreurs.initialiser_gestion_erreurs(app, tmp_path)
     finally:
         for gestionnaire in list(app.logger.handlers):
-            if gestionnaire.name == "cinema_fichier":
+            if gestionnaire.name == "application_fichier":
                 app.logger.removeHandler(gestionnaire)
                 gestionnaire.close()
 

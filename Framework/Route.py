@@ -141,7 +141,7 @@ def route(page: str | None=None) -> str | Response | tuple[str | Response, int]:
     if spec is not None:
         nom_module = spec.name
         module = importlib.import_module(nom_module)
-        # La casse doit être conservée pour retrouver les classes telles que GestionFilm.
+        # La casse doit être conservée pour retrouver les classes telles que GestionElement.
         nom_classe = maRoute[:1].upper() + maRoute[1:]
         CLASSE = getattr(module, nom_classe, None)
         # Un module utilitaire ou un formulaire n'est pas un contrôleur exécutable.
@@ -194,4 +194,3 @@ def route(page: str | None=None) -> str | Response | tuple[str | Response, int]:
         results=results,
         form=form,
     )
-

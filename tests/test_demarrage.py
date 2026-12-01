@@ -72,6 +72,7 @@ def test_point_entree(monkeypatch: pytest.MonkeyPatch, debug: Any) -> None:
     module = ModuleType("Framework.Route")
     module.app = Mock()
     module.app.config = {"DEBUG": debug}
+    module.CONFIG_ENV = {"PAGE_LOGIN": "login"}
     monkeypatch.setitem(sys.modules, "Framework.Route", module)
     fichier = Path(__file__).resolve().parents[1] / "app.py"
     runpy.run_path(str(fichier), run_name="__main__")

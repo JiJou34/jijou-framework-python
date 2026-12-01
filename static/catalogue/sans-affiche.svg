@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450" role="img" aria-label="Affiche non disponible">
+  <rect width="300" height="450" fill="#e6ecef"/>
+  <rect x="65" y="125" width="170" height="130" rx="12" fill="#287b57"/>
+  <path d="M130 155 L175 190 L130 225 Z" fill="white"/>
+  <text x="150" y="305" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#172434">Affiche non disponible</text>
+</svg>

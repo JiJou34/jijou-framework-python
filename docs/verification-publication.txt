@@ -35,3 +35,60 @@ Restent propres à la publication et au déploiement :
 - validation du DNS, du certificat HTTPS et de la recette sur le VPS.
 
 Aucune base, aucun volume de données et aucun secret réel n'ont été modifiés.
+
+VALIDATION DU GÉNÉRATEUR ET DU BOUTON — 30 NOVEMBRE 2026
+
+Périmètre : V1.1.0 en cours, projet jijou-framework-python.
+Le bilan du 27 novembre ci-dessus est conservé comme historique de la V1.0.0.
+Aucune opération Git, aucune modification des données de recette.
+
+Suites automatisées dans Docker (accès SQL simulés) :
+- MySQL : 311 réussis, aucun échec (12,69 secondes).
+- PostgreSQL : 309 réussis, 2 ignorés, aucun échec (13,51 secondes).
+- Les deux cas ignorés concernent GET_LOCK, spécifique à MySQL.
+- JavaScript via Node : 8 réussis, aucun échec (catalogue et TMDB).
+
+Commandes :
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -T app python -B -m pytest tests -q -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=mysql
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -T app python -B -m pytest tests -q -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=postgresql
+node --test tests/test_catalogue_ui.cjs tests/test_tmdb_ui.cjs
+
+Contrôles complémentaires avec de vraies bases Docker temporaires :
+- MySQL 8.4 et PostgreSQL 18, initialisés depuis leurs schémas .example.sql.
+- Pour chaque moteur : base vide, ajout, modification et suppression d'un film.
+- Chaque état vérifié par le terminal puis par le circuit HTTP Flask de test,
+  avec session authentifiée et jeton CSRF récupéré dans le formulaire réel.
+- Nombre JSON et contenu HTML contrôlés à chaque étape : succès sur les deux moteurs.
+- Conteneurs de données et réseau temporaires supprimés après validation.
+- Aucun montage des bases ou du dist de travail dans cette recette isolée.
+
+Couverture des nouveaux tests :
+- Refus des visiteurs, de GET et des jetons CSRF absents ou invalides.
+- Message public et détail technique journalisé lors d'une erreur.
+- Verrou partagé entre terminal et interface, conservation de l'ancien export
+  en cas de verrou déjà présent.
+- POST AJAX, jeton transmis, compteur, double clic et réactivation du bouton.
+
+Limites :
+- Tests JavaScript simulés et client HTTP Flask : recette visuelle navigateur
+  encore à réaliser par JiJou ; ils ne constituent pas un test navigateur complet.
+- Génération synchrone soumise au délai maximal de Gunicorn.
+- Le remplacement final des fichiers n'est pas atomique : ne pas publier dist
+  après un échec. Un arrêt brutal peut laisser le dossier de verrou en place.
+- Publication GitHub Pages, CI/CD et récupération des affiches hors périmètre.
+
+MIGRATION DES VARIABLES TECHNIQUES — 30 NOVEMBRE 2026
+
+Projet : jijou-framework-python uniquement, configuration Docker développement.
+- Arrêt et recréation du seul service app avec --no-deps.
+- Variables internes APP_DOCKER, APP_PROFILES et APP_WEB_BIND, sans alias.
+- Gestionnaire de journal application_fichier ; chemin et rotation inchangés.
+- Aucune référence cinéma/film/TMDB/catalogue restante dans les sources Python
+  de Framework après recherche, y compris les commentaires.
+- Configuration Compose validée ; HTTP application 200 ; SELECT 1 MySQL réussi.
+- MySQL : 314 tests réussis (16,46 s).
+- PostgreSQL : 312 tests réussis, 2 ignorés (16,66 s), cas GET_LOCK MySQL.
+- Les suites utilisent des accès SQL simulés ; seul le moteur MySQL de cette
+  installation a fait l'objet d'une connexion réelle en lecture seule.
+- Aucune modification des données, schémas ou volumes. Services SQL conservés.
+- Aucune opération Git ; recette manuelle finale à effectuer par JiJou.

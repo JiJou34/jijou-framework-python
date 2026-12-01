@@ -6,6 +6,23 @@
         </p>
 	</div>
     <div>
+        {# Cette action privée passe par le routeur ; le formulaire fournit le vrai jeton CSRF. #}
+        <form id="form-generer-site" action="{{ url_for('route', page='GenererSite') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" id="btn-generer-site" class="btn_action">Générer mon site</button>
+        </form>
+    </div>
+    <div>
+        {# Le statut est annoncé sans remplacer la page ni interpréter de HTML reçu. #}
+        <p id="message-generation" role="status" aria-live="polite"></p>
+        <script src="{{ url_for('static', filename='js/script_catalogue.js') }}"></script>
+    </div>
+    <div>
+        {# Une cible nommée réutilise l'onglet du catalogue tant qu'il reste ouvert. #}
+        <a id="lien-catalogue" href="{{ url_for('catalogue.consulter_catalogue', fichier='index.html') }}"
+           target="target_catalogue" hidden>Voir le catalogue</a>
+    </div>
+    <div>
         <p>
             {# Le pseudo provient de la session validée à la connexion ; Jinja échappe son contenu HTML. #}
             Bonjour {{ session['pseudo_utilisateur'] }} !

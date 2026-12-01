@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 @pytest.fixture(autouse=True)
 def interdire_bases(monkeypatch: pytest.MonkeyPatch) -> None:
     """Interdit toute connexion SQL reelle, quel que soit le moteur choisi."""
-    for cle in ("CINEMA_DOCKER", "CINEMA_PROFILES", "CINEMA_WEB_BIND"):
+    for cle in ("APP_DOCKER", "APP_PROFILES", "APP_WEB_BIND"):
         monkeypatch.delenv(cle, raising=False)
     from importlib import import_module
     for nom in ("mysql.connector", "psycopg"):
@@ -49,7 +49,7 @@ def configuration(db_driver: str) -> dict[str, str]:
         "PAGE_LOGIN": "login", "DB_DRIVER": db_driver,
         "HOST": "localhost", "PORT": "3308", "USER": "test",
         "PASSWORD": "factice", "DATABASE": "cinema_test",
-        "LOG_HANDLER_NAME": "cinema_fichier", "LOG_MAX_BYTES": "5242880",
+        "LOG_HANDLER_NAME": "application_fichier", "LOG_MAX_BYTES": "5242880",
         "LOG_BACKUP_COUNT": "5", "LOG_LEVEL": "INFO",
     }
 
@@ -87,6 +87,11 @@ def charger_routeur(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, configurati
         modules.append(module)
         monkeypatch.setitem(sys.modules, nom, module)
         spec.loader.exec_module(module)
+        # Assembler aussi les routes métier comme au lancement réel, sans lire le .env.
+        import runpy
+        with monkeypatch.context() as contexte:
+            contexte.setitem(sys.modules, "Framework.Route", module)
+            runpy.run_path(str(fichier.parent.parent / "app.py"))
         module.app.config["TESTING"] = True
         module.dossier_logs_test = dossier
         module.lecture_config_test = constructeur

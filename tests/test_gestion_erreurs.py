@@ -49,7 +49,7 @@ def test_rotation_et_initialisation_unique(tmp_path: Path) -> None:
     try:
         initialiser_gestion_erreurs(app, dossier)
         initialiser_gestion_erreurs(app, dossier)
-        fichiers = [h for h in app.logger.handlers if h.get_name() == "cinema_fichier"]
+        fichiers = [h for h in app.logger.handlers if h.get_name() == "application_fichier"]
         assert len(fichiers) == 1
         gestionnaire = fichiers[0]
         assert isinstance(gestionnaire, RotatingFileHandler)
@@ -66,7 +66,7 @@ def test_rotation_et_initialisation_unique(tmp_path: Path) -> None:
     finally:
         # Libère les fichiers, notamment pour permettre leur suppression sous Windows.
         for gestionnaire in list(app.logger.handlers):
-            if gestionnaire.get_name() == "cinema_fichier":
+            if gestionnaire.get_name() == "application_fichier":
                 app.logger.removeHandler(gestionnaire)
                 gestionnaire.close()
 

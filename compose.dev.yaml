@@ -8,6 +8,8 @@ services:
       # Le code est lu directement depuis le poste, sans copie dans l'image.
       # Le volume /app/logs du fichier principal reste accessible en ecriture.
       - .:/app:ro
+      # Seul le résultat généré est inscriptible sur le poste.
+      - ./dist:/app/dist
     # Le polling fonctionne aussi avec les fichiers partages par Docker Desktop.
     command:
       - gunicorn

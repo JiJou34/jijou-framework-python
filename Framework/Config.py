@@ -42,15 +42,15 @@ class Config:
 
         # Docker utilise les noms DNS des services et leurs ports internes.
         # Les valeurs locales restent intactes pour les executions hors Docker.
-        if os.environ.get("CINEMA_DOCKER") == "1":
+        if os.environ.get("APP_DOCKER") == "1":
             driver = self.CONFIG_ENV.get("DB_DRIVER", "").strip().lower()
             adresses = {"mysql": ("mysql", "3306"), "postgresql": ("postgres", "5432")}
             if driver not in adresses:
                 raise ValueError("DB_DRIVER doit valoir mysql ou postgresql dans Docker.")
-            profils = os.environ.get("CINEMA_PROFILES", self.CONFIG_ENV.get("COMPOSE_PROFILES", ""))
+            profils = os.environ.get("APP_PROFILES", self.CONFIG_ENV.get("COMPOSE_PROFILES", ""))
             if {profil.strip() for profil in profils.split(",") if profil.strip()} != {driver}:
                 raise ValueError("COMPOSE_PROFILES doit correspondre exactement à DB_DRIVER.")
-            adresse = os.environ.get("CINEMA_WEB_BIND", self.CONFIG_ENV.get("WEB_BIND", "127.0.0.1"))
+            adresse = os.environ.get("APP_WEB_BIND", self.CONFIG_ENV.get("WEB_BIND", "127.0.0.1"))
             if adresse not in {"127.0.0.1", "::1"}:
                 if initialisation == "true":
                     raise ValueError("Créer le premier compte sur une écoute locale avant d'exposer le site.")

@@ -1,8 +1,17 @@
 # Journal des changements
 
-Ce document décrit la version préparée pour publication. Aucun tag ni release GitHub n’a encore été créé pour cette copie du projet.
+Ce document décrit les versions publiées et les évolutions en cours de JiJou Framework.
 
-## 1.0.0 — en préparation
+## 1.1.0 — en cours
+
+- Générateur statique autonome Python/Jinja, compatible MySQL et PostgreSQL, avec export dans `dist/`.
+- Sélection explicite des données publiques, affiche générique et contrôles des futures images locales.
+- Bouton privé « Générer mon site » : POST protégé par CSRF, retour JSON et erreurs journalisées.
+- Réutilisation du même générateur depuis le terminal et l’administration, avec verrou commun.
+- Tests du circuit HTTP, du JavaScript et de la génération ; recette automatisée sur des bases temporaires des deux moteurs.
+- Téléchargement des affiches réservé aux stagiaires ; publication Pages et automatisation non implémentées.
+
+## 1.0.0 — publiée
 
 ### Fonctionnalités
 

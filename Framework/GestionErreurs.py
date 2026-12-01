@@ -148,7 +148,7 @@ def initialiser_gestion_erreurs(app: Flask, dossier_logs: str | Path | None=None
 
     if CONFIG_ENV is None:
         CONFIG_ENV = {
-            "LOG_HANDLER_NAME": "cinema_fichier",
+            "LOG_HANDLER_NAME": "application_fichier",
             "LOG_MAX_BYTES": "5242880",
             "LOG_BACKUP_COUNT": "5",
             "LOG_LEVEL": "INFO",

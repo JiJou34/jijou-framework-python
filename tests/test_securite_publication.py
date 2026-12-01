@@ -117,7 +117,7 @@ def test_profil_incoherent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, driv
     """Ne démarre pas silencieusement avec un autre moteur ou deux profils."""
     fichier = tmp_path / ".env"
     fichier.write_text(f"DB_DRIVER={driver}\nCOMPOSE_PROFILES={profils}", encoding="utf-8")
-    monkeypatch.setenv("CINEMA_DOCKER", "1")
+    monkeypatch.setenv("APP_DOCKER", "1")
     with pytest.raises(ValueError, match="COMPOSE_PROFILES"):
         Config(fichier)
 
@@ -129,7 +129,7 @@ def test_exposition_publique_refusee(tmp_path: Path, monkeypatch: pytest.MonkeyP
     fichier = tmp_path / ".env"
     fichier.write_text(f"DB_DRIVER=mysql\nCOMPOSE_PROFILES=mysql\nAPP_ENV={mode}\n"
                        f"INITIALISATION_AUTORISEE={initialisation}\nWEB_BIND=0.0.0.0", encoding="utf-8")
-    monkeypatch.setenv("CINEMA_DOCKER", "1")
+    monkeypatch.setenv("APP_DOCKER", "1")
     with pytest.raises(ValueError):
         Config(fichier)
 
@@ -138,11 +138,11 @@ def test_options_reelles_compose_prioritaires(tmp_path: Path, monkeypatch: pytes
     """Une option d'environnement Compose ne contourne pas les contrôles du fichier."""
     fichier = tmp_path / ".env"
     fichier.write_text("DB_DRIVER=mysql\nCOMPOSE_PROFILES=mysql\nINITIALISATION_AUTORISEE=true", encoding="utf-8")
-    monkeypatch.setenv("CINEMA_DOCKER", "1")
-    monkeypatch.setenv("CINEMA_WEB_BIND", "0.0.0.0")
+    monkeypatch.setenv("APP_DOCKER", "1")
+    monkeypatch.setenv("APP_WEB_BIND", "0.0.0.0")
     with pytest.raises(ValueError, match="premier compte"):
         Config(fichier)
-    monkeypatch.setenv("CINEMA_WEB_BIND", "127.0.0.1")
-    monkeypatch.setenv("CINEMA_PROFILES", "postgresql")
+    monkeypatch.setenv("APP_WEB_BIND", "127.0.0.1")
+    monkeypatch.setenv("APP_PROFILES", "postgresql")
     with pytest.raises(ValueError, match="COMPOSE_PROFILES"):
         Config(fichier)
