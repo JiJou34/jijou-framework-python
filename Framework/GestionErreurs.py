@@ -182,7 +182,8 @@ def initialiser_gestion_erreurs(app: Flask, dossier_logs: str | Path | None=None
             maxBytes=taille,
             backupCount=archives,
             encoding="utf-8",
-            delay=True,
+            # Vérifier les permissions dès le démarrage, pas à la première erreur.
+            delay=False,
         )
 
         gestionnaire.set_name(nom)

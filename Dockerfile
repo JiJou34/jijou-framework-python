@@ -22,10 +22,10 @@ RUN python -m pip install --no-cache-dir \
 COPY . .
 
 # Le serveur applicatif ne doit pas fonctionner avec les droits root.
-RUN useradd --create-home --uid 10001 cinema \
-    && mkdir -p /app/logs \
-    && chown -R cinema:cinema /app
-USER cinema
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/logs /app/dist \
+    && chown -R appuser:appuser /app
+USER appuser
 
 # Ce port décrit celui de Flask ; sa publication sera définie dans Compose.
 EXPOSE 5000

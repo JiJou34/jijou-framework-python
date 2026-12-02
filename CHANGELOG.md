@@ -2,6 +2,17 @@
 
 Ce document décrit les versions publiées et les évolutions en cours de JiJou Framework.
 
+## 1.1.1 — en préparation
+
+- Identifiant SQL `DB_USER` indépendant du compte système `USER`, pour MySQL et PostgreSQL.
+- Points de montage présents après clonage grâce aux marqueurs de `logs/` et `dist/` ; sorties ignorées et marqueur préservé à la génération.
+- Permissions Linux du dossier de sortie documentées, sans rendre le code inscriptible.
+- Ouverture immédiate du journal et trace d'initialisation réelle, avec rotation conservée.
+- Noms de volumes génériques préfixés par Compose ; noms physiques historiques préservés dans la variante legacy.
+- Utilisateur Linux `appuser` (UID 10001 inchangé), mode `APP_DEV` et titre commun issu de `APP_NAME`.
+- Documentation et tests actualisés. Aucune migration des données ni nouvelle fonctionnalité métier.
+- Recette Windows 10 / Docker Engine sous WSL 2 encore nécessaire avant certification de cet environnement.
+
 ## 1.1.0 — en cours
 
 - Générateur statique autonome Python/Jinja, compatible MySQL et PostgreSQL, avec export dans `dist/`.

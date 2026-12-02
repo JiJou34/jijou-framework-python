@@ -14,7 +14,7 @@ app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").l
 
 # En developpement, Jinja verifie les templates a chaque utilisation.
 # Cela ne necessite pas d'activer le debogueur Flask.
-if os.environ.get("CINEMA_DEV") == "1":
+if os.environ.get("APP_DEV") == "1":
     app.config["TEMPLATES_AUTO_RELOAD"] = True
     app.jinja_env.auto_reload = True
 

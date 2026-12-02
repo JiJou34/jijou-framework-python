@@ -78,3 +78,29 @@ def test_point_entree(monkeypatch: pytest.MonkeyPatch, debug: Any) -> None:
     runpy.run_path(str(fichier), run_name="__main__")
     module.app.run.assert_called_once_with(host="0.0.0.0", debug=debug)
 
+
+
+def test_nom_application_et_trace_demarrage(charger_routeur, configuration) -> None:
+    """Le titre reste configurable, échappé, et le démarrage écrit une vraie trace."""
+    configuration["APP_NAME"] = "Atelier <script>test</script>"
+    configuration["ACCUEIL_PUBLIC"] = "login"
+    module = charger_routeur(configuration)
+    page = module.app.test_client().get("/")
+    assert "Atelier &lt;script&gt;test&lt;/script&gt;" in page.text
+    journal = (module.dossier_logs_test / "app.log").read_text(encoding="utf-8")
+    assert "Configuration de l’application initialisée." in journal
+
+
+def test_mode_developpement(monkeypatch) -> None:
+    """APP_DEV active la relecture Jinja et désactive le cache, sans debug Flask."""
+    from flask import Flask
+    application = Flask("test_mode_dev")
+    module = ModuleType("app")
+    module.app = application
+    monkeypatch.setitem(sys.modules, "app", module)
+    monkeypatch.setenv("APP_DEV", "1")
+    runpy.run_path(str(Path(__file__).resolve().parents[1] / "docker_app.py"))
+    assert application.jinja_env.auto_reload
+    assert application.config["TEMPLATES_AUTO_RELOAD"]
+    assert not application.debug
+    assert application.test_client().get("/absent").headers["Cache-Control"] == "no-store"

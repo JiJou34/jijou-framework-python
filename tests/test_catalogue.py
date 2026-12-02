@@ -161,3 +161,14 @@ def test_echec_copie_preserve_ancien_catalogue(projet, monkeypatch: pytest.Monke
         catalogue.generer_catalogue()
     assert (racine / "dist/index.html").read_bytes() == ancien
     assert not (racine / "dist/.generation-en-cours").exists()
+
+
+def test_marqueur_clone_conserve(projet) -> None:
+    """Une génération n'efface pas le marqueur qui garantit dist après clonage."""
+    racine, _ = projet
+    (racine / "dist").mkdir()
+    marqueur = racine / "dist/.gitkeep"
+    marqueur.write_text("", encoding="utf-8")
+    catalogue.generer_catalogue()
+    assert marqueur.is_file()
+    assert (racine / "dist/index.html").is_file()

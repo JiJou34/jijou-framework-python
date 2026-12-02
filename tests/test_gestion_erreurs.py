@@ -107,3 +107,12 @@ def test_niveau_et_nom_personnalises(tmp_path: Path, configuration: dict[str, st
                 app.logger.removeHandler(gestionnaire)
                 gestionnaire.close()
 
+
+
+def test_journal_permissions_verifiees_au_demarrage(tmp_path, monkeypatch) -> None:
+    """Une impossibilité d'ouvrir le journal est détectée immédiatement."""
+    def refuser(self):
+        raise PermissionError("Journal inaccessible")
+    monkeypatch.setattr(RotatingFileHandler, "_open", refuser)
+    with pytest.raises(PermissionError, match="Journal inaccessible"):
+        initialiser_gestion_erreurs(Flask("test_permissions"), tmp_path)

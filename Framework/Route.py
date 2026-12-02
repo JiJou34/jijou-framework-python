@@ -65,10 +65,14 @@ try:
         CONFIG_ENV=CONFIG_ENV,
     )
 
+    app.config["APP_NAME"] = CONFIG_ENV.get("APP_NAME", "Application")
     app.secret_key = cle_secrete
     app.config["DEBUG"] = debug_texte == "true"
     # Le minimum réduit reste réservé aux exercices locaux.
     app.config["PASSWORD_MIN_LENGTH"] = 4 if CONFIG_ENV.get("APP_ENV", "production") == "development" else 15
+
+    # Une vraie trace confirme le démarrage et rend le journal consultable.
+    app.logger.info("Configuration de l’application initialisée.")
 
 except Exception:
     error_message = (

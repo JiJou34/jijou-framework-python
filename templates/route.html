@@ -7,7 +7,8 @@
     
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
-    <title>Gestion - Cinéma</title>
+    {# Le nom de l’application est configurable et échappé automatiquement par Jinja. #}
+    <title>{{ config.get("APP_NAME", "Application") }}</title>
 
     {# jQuery précède DataTables ; les styles applicatifs arrivent ensuite pour pouvoir personnaliser le composant. #}
     <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script> 

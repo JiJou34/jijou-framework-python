@@ -16,7 +16,7 @@ class DatabasePostgresql(Database):
         return psycopg.connect(
             host=self.config["HOST"],
             port=int(self.config["PORT"]),
-            user=self.config["USER"],
+            user=self.config["DB_USER"],
             password=self.config["PASSWORD"],
             dbname=self.config["DATABASE"],
         )

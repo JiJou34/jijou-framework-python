@@ -141,7 +141,8 @@ def generer_catalogue() -> int:
             # Ne toucher à l'ancien catalogue qu'après lecture, copie et rendu réussis.
             # Le point de montage dist reste en place ; on remplace son contenu.
             for ancien in destination.iterdir():
-                if ancien == verrou:
+                # Le marqueur conserve le dossier dans les futurs clones.
+                if ancien == verrou or ancien.name == ".gitkeep":
                     continue
                 if ancien.is_symlink() or ancien.is_file():
                     ancien.unlink()

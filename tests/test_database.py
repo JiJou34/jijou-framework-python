@@ -36,7 +36,7 @@ def test_factory_et_connexion(base: tuple[Database, MagicMock, MagicMock, Mock],
     assert db.db is connexion
     assert type(db).__name__ == ("DatabaseMysql" if db_driver == "mysql" else "DatabasePostgresql")
     params = dict(host=configuration["HOST"], port=int(configuration["PORT"]),
-                  user=configuration["USER"], password=configuration["PASSWORD"])
+                  user=configuration["DB_USER"], password=configuration["PASSWORD"])
     params["database" if db_driver == "mysql" else "dbname"] = configuration["DATABASE"]
     connect.assert_called_once_with(**params)
 

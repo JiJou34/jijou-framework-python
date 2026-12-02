@@ -9,7 +9,7 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     volumes:
       - ./.env:/app/.env:ro
-      - cinema_app_logs:/app/logs
+      - app_logs:/app/logs
     # Seul le moteur du profil choisi est attendu ; Compose >= 2.20 requis.
     depends_on:
       mysql:
@@ -32,8 +32,8 @@ services:
       - "${WEB_BIND:-127.0.0.1}:443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - cinema_caddy_data:/data
-      - cinema_caddy_config:/config
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       - app
     networks:
@@ -54,12 +54,12 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD}
       MYSQL_DATABASE: ${DATABASE}
-      MYSQL_USER: ${USER}
+      MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${PASSWORD}
     ports:
       - "127.0.0.1:3308:3306"
     volumes:
-      - cinema_mysql_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
       - ./database/cinema_mysql.example.sql:/docker-entrypoint-initdb.d/01-cinema.sql:ro
     restart: unless-stopped
 
@@ -83,12 +83,12 @@ services:
     image: postgres:18
     environment:
       POSTGRES_DB: ${DATABASE}
-      POSTGRES_USER: ${USER}
+      POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${PASSWORD}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - cinema_postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql
       - ./database/cinema_postgresql.example.sql:/docker-entrypoint-initdb.d/01-cinema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
@@ -107,7 +107,7 @@ services:
     ports:
       - "127.0.0.1:8082:80"
     volumes:
-      - cinema_pgadmin_data:/var/lib/pgadmin
+      - pgadmin_data:/var/lib/pgadmin
     depends_on:
       postgres:
         condition: service_healthy
@@ -119,11 +119,11 @@ networks:
 
 # Sans name explicite, chaque projet possède ses propres volumes.
 volumes:
-  cinema_app_logs:
-  cinema_caddy_data:
-  cinema_caddy_config:
-  cinema_mysql_data:
+  app_logs:
+  caddy_data:
+  caddy_config:
+  mysql_data:
 
-  cinema_postgres_data:
+  postgres_data:
 
-  cinema_pgadmin_data:
+  pgadmin_data:

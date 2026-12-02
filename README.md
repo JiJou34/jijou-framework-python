@@ -66,6 +66,65 @@ COOKIE_SECURE=false
 INITIALISATION_AUTORISEE=true
 ```
 
+
+### Installation neuve V1.1.1 : Windows, WSL 2 et Linux
+
+L'identifiant SQL se configure avec `DB_USER` (et non `USER`, réservé couramment
+au compte système Linux). Ne pas exécuter `unset USER` : ce contournement n'est
+plus nécessaire. Les images reçoivent toujours leurs variables natives
+`MYSQL_USER` ou `POSTGRES_USER`, et leurs healthchecks les utilisent.
+
+Les fichiers `logs/.gitkeep` et `dist/.gitkeep` doivent être inclus dans le dépôt :
+ils garantissent les points de montage après clonage. Les autres fichiers de
+ces dossiers restent ignorés. Le générateur conserve `dist/.gitkeep`.
+Le code reste monté en lecture seule ; seuls le volume de logs et `dist/` sont
+inscriptibles. Le conteneur fonctionne comme `appuser`, UID 10001.
+
+Sur Docker Engine Linux/WSL 2, un clone appartient généralement à l'utilisateur
+Linux (souvent UID 1000). Après le build et avant le premier démarrage, attribuer
+uniquement le dossier de sortie à l'UID applicatif :
+
+```sh
+docker compose -f compose.yaml -f compose.dev.yaml build app
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps --user 0:0 app chown 10001:10001 /app/dist
+docker compose -f compose.yaml -f compose.dev.yaml up -d
+```
+
+La commande ponctuelle utilise root pour préparer ce dossier ; le service app
+reste non-root. Elle ne modifie ni le code, ni les bases, ni les volumes SQL.
+Sur Docker Desktop Windows, les permissions des fichiers partagés sont gérées
+différemment : le démarrage habituel avec `up -d --build` reste disponible.
+Sur WSL 2, privilégier un clone dans le système de fichiers Linux, par exemple
+`~/projets/mon-application`. Sur un montage `/mnt/c`, les règles de permissions
+peuvent dépendre de la configuration Windows/WSL ; ne pas contourner un refus
+avec `chmod 777` sur le projet.
+
+Pour personnaliser le préfixe Compose dans `.env`, on peut ajouter :
+
+```ini
+COMPOSE_PROJECT_NAME=mnsp
+```
+
+Les clés de volumes sont `app_logs`, `caddy_data`, `caddy_config`, `mysql_data`,
+`postgres_data`, `pgadmin_data`. Compose ajoute le préfixe du projet ; `-p`
+reste prioritaire sur `COMPOSE_PROJECT_NAME`. Aucun nom physique n'est imposé
+par le fichier principal.
+
+ATTENTION aux installations existantes : changer les clés de volumes ou le
+préfixe peut sélectionner de nouveaux volumes vides, sans migrer les anciennes
+données. Ne pas supprimer les anciens volumes. Cette version vise une
+installation neuve et ne fournit pas de migration. Le fichier
+`compose.legacy-volumes.yaml` conserve seulement les noms physiques historiques
+qu'il référençait déjà ; il ne détecte pas les volumes des autres installations.
+
+`APP_DEV` remplace `CINEMA_DEV` : recréer le service après changement de Compose.
+Le titre HTML commun utilise `APP_NAME`, avec échappement Jinja. Les noms de
+l'application Cinéma, des tables, des dumps et du catalogue restent métier.
+
+La recette a été effectuée dans des conteneurs Linux sur Docker Desktop Windows.
+La compatibilité Windows 10 + Docker Engine sous WSL 2 reste à confirmer par
+une recette sur cet environnement précis.
+
 ### 2. Démarrer
 
 ```powershell
@@ -99,7 +158,7 @@ Si la base est vide et l’initialisation fermée, l’accueil renvoie volontair
 | MySQL depuis un outil du poste | `127.0.0.1:3308` |
 | PostgreSQL depuis un outil du poste | `127.0.0.1:5432` |
 
-Dans pgAdmin, enregistrer le serveur avec l’hôte **`postgres`**, le port **5432** et les valeurs `DATABASE`, `USER`, `PASSWORD`. L’identification à pgAdmin utilise `DEFAULT_EMAIL` et `ROOT_PASSWORD`.
+Dans pgAdmin, enregistrer le serveur avec l’hôte **`postgres`**, le port **5432** et les valeurs `DATABASE`, `DB_USER`, `PASSWORD`. L’identification à pgAdmin utilise `DEFAULT_EMAIL` et `ROOT_PASSWORD`.
 
 Deux projets exécutés simultanément doivent avoir des noms Compose et des ports publiés distincts. Le nom du dossier sert de nom de projet par défaut ; `-p` permet d’en choisir un explicitement.
 
@@ -200,7 +259,7 @@ docker compose exec app tail -f /app/logs/app.log
 docker compose logs --tail=50 app caddy
 ```
 
-`Ctrl+C` arrête le suivi, pas l’application. Le fichier est créé à la première écriture. La rotation dépend de `LOG_MAX_BYTES` et `LOG_BACKUP_COUNT`.
+`Ctrl+C` arrête le suivi, pas l’application. Le fichier est ouvert dès l’initialisation pour vérifier les permissions. Une trace INFO « Configuration de l’application initialisée. » confirme le démarrage ; elle est filtrée si LOG_LEVEL est supérieur à INFO. La rotation dépend de `LOG_MAX_BYTES` et `LOG_BACKUP_COUNT`.
 
 Les erreurs avant le lancement de Python, notamment une configuration Compose manquante, apparaissent dans le terminal Docker, pas dans le journal Flask. Une modification de `.env` nécessite sa relecture au démarrage de l’application.
 
@@ -242,7 +301,7 @@ Après création du compte :
 ```ini
 APP_ENV=production
 INITIALISATION_AUTORISEE=false
-SITE_ADDRESS=cinema.votre-domaine.fr
+SITE_ADDRESS=app.votre-domaine.fr
 WEB_BIND=0.0.0.0
 COOKIE_SECURE=true
 ```

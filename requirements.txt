@@ -35,7 +35,7 @@ Flask-WTF==1.3.0
 # WTForms : champs et validation des formulaires.
 WTForms==3.3.2
 
-# Client HTTP pour les appels TMDB effectues cote serveur.
+# Client HTTP pour les appels aux API externes effectués côté serveur.
 requests==2.34.2
 
 # Validation des adresses e-mail des formulaires WTForms.

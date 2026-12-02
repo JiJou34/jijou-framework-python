@@ -24,7 +24,8 @@ coverage.xml
 junit*.xml
 
 # Journaux et rapports locaux
-/logs/
+/logs/*
+!/logs/.gitkeep
 *.log
 *.log.*
 /tests.txt
@@ -41,7 +42,8 @@ junit*.xml
 
 # Construction et dépendances
 build/
-dist/
+/dist/*
+!/dist/.gitkeep
 *.egg-info/
 node_modules/
 

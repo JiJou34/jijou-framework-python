@@ -47,7 +47,7 @@ def configuration(db_driver: str) -> dict[str, str]:
         "APP_ENV": "development", "INITIALISATION_AUTORISEE": "true",
         "ACCUEIL_PUBLIC": "index", "ACCUEIL_CONNECTE": "GestionFilm",
         "PAGE_LOGIN": "login", "DB_DRIVER": db_driver,
-        "HOST": "localhost", "PORT": "3308", "USER": "test",
+        "HOST": "localhost", "PORT": "3308", "DB_USER": "test",
         "PASSWORD": "factice", "DATABASE": "cinema_test",
         "LOG_HANDLER_NAME": "application_fichier", "LOG_MAX_BYTES": "5242880",
         "LOG_BACKUP_COUNT": "5", "LOG_LEVEL": "INFO",

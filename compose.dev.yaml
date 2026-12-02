@@ -3,7 +3,7 @@
 services:
   app:
     environment:
-      CINEMA_DEV: "1"
+      APP_DEV: "1"
     volumes:
       # Le code est lu directement depuis le poste, sans copie dans l'image.
       # Le volume /app/logs du fichier principal reste accessible en ecriture.
