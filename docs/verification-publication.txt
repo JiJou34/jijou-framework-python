@@ -92,3 +92,134 @@ Projet : jijou-framework-python uniquement, configuration Docker développement.
   installation a fait l'objet d'une connexion réelle en lecture seule.
 - Aucune modification des données, schémas ou volumes. Services SQL conservés.
 - Aucune opération Git ; recette manuelle finale à effectuer par JiJou.
+
+
+V1.1.1 — CORRECTIONS TECHNIQUES ET RECETTE — 2 DÉCEMBRE 2026
+Destinataires : JiJou et Néo
+
+1. CORRECTIONS
+- DB_USER remplace la clé SQL USER dans .env, le modèle, Compose, les deux
+  pilotes, les fixtures et les assertions. Les valeurs d'identifiant et de
+  mot de passe de l'installation existante sont conservées.
+- MYSQL_USER, POSTGRES_USER et la directive Dockerfile USER restent les
+  interfaces natives attendues ; aucun unset USER ni alias de compatibilité.
+- Points de montage logs/.gitkeep et dist/.gitkeep prêts à être versionnés.
+  .gitignore autorise ces marqueurs et ignore les sorties ; le générateur
+  conserve dist/.gitkeep. Aucun Git exécuté : leur inclusion dans le prochain
+  commit relève de JiJou, sans quoi ils ne seront pas présents au clonage.
+- Code /app toujours en lecture seule ; UID 10001, utilisateur appuser.
+  Sur Linux, la préparation documentée attribue seulement /app/dist à cet UID.
+  Pas de chmod 777 ni d'exécution permanente de l'application en root.
+- Volumes logiques app_logs, caddy_data, caddy_config, mysql_data,
+  postgres_data et pgadmin_data, automatiquement préfixés par Compose.
+  La variante legacy conserve ses références physiques historiques.
+- APP_DEV conserve le rechargement et la politique de cache du mode dev.
+- APP_NAME alimente le titre HTML commun, avec échappement Jinja.
+- Commentaire du client HTTP et exemples de domaines rendus génériques.
+  Application Cinéma, SQL, dumps, TMDB et catalogue métier conservés.
+
+2. DIAGNOSTIC DES LOGS
+Cause reproductible dans le code précédent : delay=True reportait l'ouverture
+à la première écriture et aucun événement de démarrage n'était enregistré.
+Un parcours normal sans erreur pouvait donc laisser app.log inexistant.
+Le poste du stagiaire n'a pas été inspecté : cela ne démontre pas à lui seul
+l'absence d'un problème de permissions sur son installation.
+
+Correction : delay=False vérifie l'ouverture immédiatement ; une trace INFO
+réelle confirme l'initialisation de la configuration. Les messages techniques
+restent dans le journal ; rotation et gestion d'erreurs conservées.
+Avec LOG_LEVEL supérieur à INFO, cette trace est volontairement filtrée.
+Une permission invalide est détectée dès l'initialisation (test dédié).
+Le volume de logs des installations neuves est inscriptible par l'UID 10001.
+Aucun fichier vide artificiel créé pour masquer le défaut.
+
+3. VALIDATIONS
+Suites Python dans l'image Linux jijou-validation:1.1.1, sources en lecture
+seule, accès SQL/API simulés par les tests existants :
+- MySQL : 319 réussis, aucun échec (17,56 s).
+- PostgreSQL : 317 réussis, 2 ignorés, aucun échec (16,16 s).
+  Les deux cas ignorés concernent GET_LOCK, spécifique à MySQL.
+- JavaScript : 8 réussis, aucun échec (catalogue et TMDB).
+- Nouveaux contrôles : conflit USER/DB_USER, titre échappé, événement de
+  démarrage, ouverture du journal interdite, mode APP_DEV, marqueur conservé.
+- Compose principal + dev validé ; variante legacy validée syntaxiquement.
+
+Installations neuves isolées, copies sans données ni Git, vrais moteurs :
+- MySQL 8.4 : jijou-v111-mysql-fec349.
+- PostgreSQL 18 : jijou-v111-postgresql-44733b.
+- Espace de recette : C:/Users/***********/AppData/Local/Temp/jijou-v111-79jctq6u.
+- Une première tentative mysql-c69e76 a validé le parcours avant un problème
+  d'arrêt du client tail dans le script Windows ; le harnais a été corrigé.
+  Il ne s'agissait pas d'une panne de l'application. Cette copie est arrêtée.
+- Aucun port de ces copies n'est publié sur l'hôte.
+- Variable système USER volontairement définie avec une autre valeur :
+  configuration Compose et connexion effective utilisent bien DB_USER.
+- Healthchecks des deux moteurs puis accès HTTP via Gunicorn et Caddy : OK.
+- Premier compte, mot de passe haché par le code existant, login et logout : OK.
+- CRUD HTTP complet avec session et vrais jetons CSRF : OK.
+- Catalogue vide, ajout, modification, suppression et consultation privée : OK.
+- Génération depuis le terminal : OK ; marqueur .gitkeep conservé.
+- Refus de POST sans CSRF et accès privé après logout : OK.
+- Recherche TMDB et consultation des détails : HTTP 200 réels sur les deux moteurs.
+  Paramètres API utilisés uniquement dans ces copies et retirés ensuite.
+- Logs au démarrage et avertissement CSRF : présents, consultables par tail.
+- Rechargement Jinja et Python sans rebuild : vérifié par modification des
+  seules copies de recette ; Cache-Control no-store contrôlé.
+- Persistance d'un compte et d'un film après redémarrage app/base : film
+  vérifié par SELECT ; aucune suppression de volume effectuée.
+- UID 10001 et code non inscriptible vérifiés ; logs et dist inscriptibles.
+- Simulation de droits Linux dans un conteneur sans montage du projet :
+  dist possédé par UID 1000 refuse l'écriture à 10001 ; chown ciblé à 10001
+  permet l'écriture non-root. Cela justifie la commande Linux documentée.
+
+Commandes de tests (exécutées sur les sources montées en lecture seule) :
+  docker run --rm --mount type=bind,source=<projet>,target=/app,readonly jijou-validation:1.1.1 python -B -m pytest tests -q -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=mysql
+  docker run --rm --mount type=bind,source=<projet>,target=/app,readonly jijou-validation:1.1.1 python -B -m pytest tests -q -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=postgresql
+  node --test tests/test_catalogue_ui.cjs tests/test_tmdb_ui.cjs
+
+4. FICHIERS CRÉÉS
+- logs/.gitkeep : point de montage présent dans les clones une fois versionné.
+- dist/.gitkeep : même rôle pour le catalogue généré.
+
+FICHIERS MODIFIÉS
+- .env, .env.example : DB_USER ; exemple COMPOSE_PROJECT_NAME et domaine générique.
+- .gitignore : seuls les marqueurs sont publiables dans logs/ et dist/.
+- Dockerfile : appuser UID 10001 et création des deux répertoires dans l'image.
+- compose.yaml : DB_USER et noms logiques des volumes.
+- compose.dev.yaml, docker_app.py : APP_DEV.
+- compose.legacy-volumes.yaml : clés génériques, noms physiques historiques inchangés.
+- Framework/DatabaseMysql.py, Framework/DatabasePostgresql.py : lecture de DB_USER.
+- Framework/GestionErreurs.py : ouverture immédiate du journal.
+- Framework/Route.py : APP_NAME et véritable événement de démarrage.
+- templates/route.html : titre configurable et échappé.
+- generer_catalogue.py : conservation du marqueur de clonage.
+- requirements.txt : commentaire HTTP générique ; versions inchangées.
+- tests/conftest.py, tests/test_database.py : nouvelle clé de configuration SQL.
+- tests/test_config.py, tests/test_demarrage.py, tests/test_gestion_erreurs.py,
+  tests/test_catalogue.py : contrôles ciblés des corrections.
+- README.md, docs/docker.txt : procédures et limites de compatibilité.
+- CHANGELOG.md : section V1.1.1 ajoutée, historique antérieur conservé.
+- docs/verification-publication.txt : présent bilan ajouté à l'historique.
+
+5. LIMITES ET RECETTE MANUELLE
+- Les essais réels ont lieu dans Docker Desktop sur Windows, avec conteneurs
+  Linux. Windows 10 + Docker Engine dans WSL 2 n'a PAS été testé sur une machine
+  stagiaire. La compatibilité de cet environnement n'est pas certifiée.
+- Les marqueurs doivent être inclus dans le prochain commit par JiJou ; aucune
+  commande Git n'a été exécutée pour contrôler l'index ou créer un clone.
+- Sur Linux/WSL, préparer les droits du seul dist comme expliqué dans README.
+- Vérifier visuellement le navigateur, les modales et l'onglet target_catalogue :
+  le parcours automatisé utilise HTTP réel et des tests JS, pas un navigateur.
+- Après clonage neuf : copier .env.example vers .env, renseigner DB_USER et les
+  secrets, aligner DB_DRIVER et COMPOSE_PROFILES, choisir un nom de projet neuf.
+  Ne pas réutiliser un préfixe existant sans examiner ses volumes.
+- Créer le compte en local, fermer l'initialisation, tester CRUD/TMDB/catalogue,
+  puis tail -f et redémarrage ; répéter avec l'autre moteur.
+- Un changement des noms de volumes ou de préfixe peut présenter une base vide.
+  Aucune migration n'est fournie et les volumes historiques restent intacts.
+- L'installation originale est laissée arrêtée pour éviter une reprise avec
+  des ressources renommées. Tous les services de recette sont arrêtés.
+  Leurs volumes, y compris les données fictives créées pour les essais, sont
+  conservés conformément à l'interdiction de supprimer des volumes.
+- Aucune opération Git, aucune suppression de volume ni modification des
+  données des installations existantes. Aucun autre projet manipulé.

@@ -36,22 +36,23 @@ Un profil Compose sélectionne un groupe de services. COMPOSE_PROFILES et
 DB_DRIVER doivent être identiques : mysql ou postgresql. Choisir le profil
 uniquement dans .env ; ne pas ajouter un autre profil avec --profile.
 Le programme refuse une incohérence de configuration. Les identifiants SQL
-restent communs : USER, PASSWORD et DATABASE.
+restent communs : DB_USER, PASSWORD et DATABASE.
 
 2. Travailler en développement
 
 Dans .env : APP_ENV=development, WEB_BIND=127.0.0.1,
 SITE_ADDRESS=http://localhost et COOKIE_SECURE=false.
 
-Pour un NOUVEAU projet :
+Pour un NOUVEAU projet Docker Desktop Windows :
   docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 
 Après le premier build, ne pas reconstruire pour du HTML, CSS, JS ou Python.
 Gunicorn recharge les modules Python modifiés ; Jinja recharge les templates.
 Le stagiaire enregistre ses fichiers puis actualise le navigateur.
 Les changements de requirements ou du Dockerfile nécessitent un nouveau build.
-Les réglages Compose nécessitent de réappliquer up -d. Après changement du .env,
-redémarrer app : les options sont lues au chargement des modules Python.
+Les réglages Compose nécessitent de réappliquer up -d avec les deux fichiers.
+Un restart suffit seulement pour un réglage lu par Python ; un changement
+de profil ou de variable injectée par Compose exige up -d pour recréer app.
 
 Le mode développement évite le cache HTTP sans activer le débogueur Flask.
 La production utilise compose.yaml seul et le code contenu dans l'image.
@@ -83,7 +84,7 @@ passe court en production.
 Pour rendre le VPS public après initialisation :
   APP_ENV=production
   INITIALISATION_AUTORISEE=false
-  SITE_ADDRESS=cinema.votre-domaine.fr
+  SITE_ADDRESS=app.votre-domaine.fr
   WEB_BIND=0.0.0.0
   COOKIE_SECURE=true
 
@@ -141,3 +142,82 @@ Les tests unitaires remplacent les accès SQL par des simulations. Ils peuvent
 
 Ces tests ne remplacent pas une recette de connexion/CRUD sur les deux moteurs
 ni la vérification HTTPS avec le véritable nom de domaine.
+
+V1.1.1 — INSTALLATION NEUVE ET DIAGNOSTIC
+
+
+
+L'identifiant SQL se configure avec `DB_USER` (et non `USER`, réservé couramment
+au compte système Linux). Ne pas exécuter `unset USER` : ce contournement n'est
+plus nécessaire. Les images reçoivent toujours leurs variables natives
+`MYSQL_USER` ou `POSTGRES_USER`, et leurs healthchecks les utilisent.
+
+Les fichiers `logs/.gitkeep` et `dist/.gitkeep` doivent être inclus dans le dépôt :
+ils garantissent les points de montage après clonage. Les autres fichiers de
+ces dossiers restent ignorés. Le générateur conserve `dist/.gitkeep`.
+Le code reste monté en lecture seule ; seuls le volume de logs et `dist/` sont
+inscriptibles. Le conteneur fonctionne comme `appuser`, UID 10001.
+
+Sur Docker Engine Linux/WSL 2, un clone appartient généralement à l'utilisateur
+Linux (souvent UID 1000). Après le build et avant le premier démarrage, attribuer
+uniquement le dossier de sortie à l'UID applicatif :
+
+
+docker compose -f compose.yaml -f compose.dev.yaml build app
+docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps --user 0:0 app chown 10001:10001 /app/dist
+docker compose -f compose.yaml -f compose.dev.yaml up -d
+
+
+La commande ponctuelle utilise root pour préparer ce dossier ; le service app
+reste non-root. Elle ne modifie ni le code, ni les bases, ni les volumes SQL.
+Sur Docker Desktop Windows, les permissions des fichiers partagés sont gérées
+différemment : le démarrage habituel avec `up -d --build` reste disponible.
+Sur WSL 2, privilégier un clone dans le système de fichiers Linux, par exemple
+`~/projets/mon-application`. Sur un montage `/mnt/c`, les règles de permissions
+peuvent dépendre de la configuration Windows/WSL ; ne pas contourner un refus
+avec `chmod 777` sur le projet.
+
+Pour personnaliser le préfixe Compose dans `.env`, on peut ajouter :
+
+
+COMPOSE_PROJECT_NAME=mnsp
+
+
+Les clés de volumes sont `app_logs`, `caddy_data`, `caddy_config`, `mysql_data`,
+`postgres_data`, `pgadmin_data`. Compose ajoute le préfixe du projet ; `-p`
+reste prioritaire sur `COMPOSE_PROJECT_NAME`. Aucun nom physique n'est imposé
+par le fichier principal.
+
+ATTENTION aux installations existantes : changer les clés de volumes ou le
+préfixe peut sélectionner de nouveaux volumes vides, sans migrer les anciennes
+données. Ne pas supprimer les anciens volumes. Cette version vise une
+installation neuve et ne fournit pas de migration. Le fichier
+`compose.legacy-volumes.yaml` conserve seulement les noms physiques historiques
+qu'il référençait déjà ; il ne détecte pas les volumes des autres installations.
+
+`APP_DEV` remplace `CINEMA_DEV` : recréer le service après changement de Compose.
+Le titre HTML commun utilise `APP_NAME`, avec échappement Jinja. Les noms de
+l'application Cinéma, des tables, des dumps et du catalogue restent métier.
+
+La recette a été effectuée dans des conteneurs Linux sur Docker Desktop Windows.
+La compatibilité Windows 10 + Docker Engine sous WSL 2 reste à confirmer par
+une recette sur cet environnement précis.
+
+JOURNALISATION
+L'ancienne option delay=True pouvait laisser app.log absent tant qu'aucun
+événement n'était émis. Un parcours sans erreur ne produisait pas de trace.
+L'ouverture est maintenant immédiate (delay=False) et un événement INFO réel
+confirme l'initialisation. Si LOG_LEVEL=WARNING/ERROR, cet événement est filtré.
+En cas d'erreur d'ouverture, vérifier propriétaire et permissions ; ne pas
+créer un fichier vide pour masquer le défaut. Une panne avant Python apparaît
+dans les journaux du conteneur et non dans le fichier applicatif.
+
+  docker compose exec app id
+  docker compose exec app ls -ld /app/logs /app/dist
+  docker compose exec app tail -n 50 /app/logs/app.log
+  docker compose exec app tail -f /app/logs/app.log
+  docker compose logs --tail=50 app
+
+Ctrl+C termine le suivi sans arrêter app. Pour tester une écriture réelle,
+une requête POST sans CSRF doit produire un rejet 400 et une trace WARNING.
+Le journal est dans un volume Docker, pas dans le dossier logs du poste.
