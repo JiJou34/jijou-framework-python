@@ -14,7 +14,9 @@ from Framework.DatabaseFactory import DatabaseFactory
 class Index:
     """Gère l'accueil et l'initialisation, sans ouvrir les inscriptions ordinaires."""
 
+    # Obligatoire : méthodes HTTP autorisées pour ce contrôleur.
     METHODES_HTTP = ("GET", "POST")
+    # Obligatoire : format de la réponse produite par ce contrôleur.
     FORMAT_REPONSE = "html"
 
     def __init__(self, CONFIG_ENV: Config | dict[str, str]) -> None:

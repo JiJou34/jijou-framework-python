@@ -9,7 +9,9 @@ from generer_catalogue import generer_catalogue
 class GenererSite:
     """Réutilise le générateur autonome dans le circuit JSON du framework."""
 
+    # Obligatoire : méthodes HTTP autorisées pour ce contrôleur.
     METHODES_HTTP = ("POST",)
+    # Obligatoire : format de la réponse produite par ce contrôleur.
     FORMAT_REPONSE = "json"
 
     def __init__(self, CONFIG_ENV: Config | dict[str, str]) -> None:

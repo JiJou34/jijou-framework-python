@@ -14,8 +14,10 @@ from Framework.DatabaseFactory import DatabaseFactory
 class SaveFilm:
     """Gère l'ajout d'un film."""
 
+    # Obligatoire : méthodes HTTP autorisées pour ce contrôleur.
     METHODES_HTTP = ("POST",)
 
+    # Obligatoire : format de la réponse produite par ce contrôleur.
     FORMAT_REPONSE = "json"
 
     def __init__(self, CONFIG_ENV: Config | dict[str, str]) -> None:

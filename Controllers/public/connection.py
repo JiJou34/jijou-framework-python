@@ -14,8 +14,10 @@ from werkzeug.security import check_password_hash
 class Connection:
     """Ouvre une session si le mot de passe correspond au hachage enregistré."""
 
+    # Obligatoire : méthodes HTTP autorisées pour ce contrôleur.
     METHODES_HTTP = ("POST",)
 
+    # Obligatoire : format de la réponse produite par ce contrôleur.
     FORMAT_REPONSE = "html"
 
     def __init__(self, CONFIG_ENV: Config | dict[str, str]) -> None:
