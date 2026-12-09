@@ -2,11 +2,13 @@
 
 Framework pédagogique destiné aux stagiaires **CDA — Concepteur Développeur d’Applications**. L’application de référence permet de gérer des films et de consulter des informations complémentaires via TMDB.
 
-## Version actuelle — V1.0.0
+## Version actuelle — V1.1.1, publiée le 09/12/2026
 
-Le premier commit sur la branche `main` est publié sur GitHub dans un **dépôt privé**. La release **v1.0.0 est en préparation** et cette version est désormais **gelée fonctionnellement**. Le répertoire de travail officiel est `jijou-framework-python`.
+La **V1.0.0 a été publiée le 27/11/2026** et la **V1.1.0 le 01/12/2026**. La recette locale de la **V1.1.1 a été validée le 09/12/2026** ; sa publication officielle est imminente. Le répertoire de travail officiel est `jijou-framework-python`.
 
-La recette fonctionnelle en environnement **Docker local a été validée avec MySQL et PostgreSQL**. Le déploiement dynamique sur VPS avec Gunicorn et Caddy reste facultatif et n’a pas encore fait l’objet d’une recette en production.
+La recette manuelle du 09/12/2026 valide **Docker Engine sous WSL 2 avec MySQL et PostgreSQL sur l’environnement testé**, ainsi que la génération et la consultation du catalogue statique. Cette validation ne vaut pas certification de toutes les configurations Windows/WSL/Linux.
+
+La publication du catalogue sur **GitHub Pages** et son déploiement automatique via **GitHub Actions** ont déjà été validés en **V1.1.0**. Le déploiement dynamique sur VPS avec Gunicorn et Caddy reste facultatif et **non testé en production**.
 
 ## Fonctionnalités
 
@@ -18,6 +20,7 @@ La recette fonctionnelle en environnement **Docker local a été validée avec M
 - Gestion centralisée des exceptions, réponses HTML/JSON et rotation des journaux.
 - Consultation de TMDB dans une fenêtre modale, facultative pour le CRUD.
 - Docker Compose, Gunicorn et Caddy ; mode développement sans reconstruction du code.
+- Génération et consultation du catalogue statique, publication GitHub Pages et déploiement automatique via GitHub Actions validés en V1.1.0.
 
 ## Prérequis
 
@@ -25,7 +28,7 @@ Installer Docker Desktop avec les conteneurs Linux sur Windows, ou Docker Engine
 
 Python, MySQL, PostgreSQL et leurs bibliothèques n’ont pas besoin d’être installés sur le poste. Une connexion Internet est nécessaire pour télécharger les images et dépendances, ainsi que pour TMDB.
 
-Les commandes ci-dessous se lancent depuis la racine du projet. Les exemples de copie sont en PowerShell.
+Les commandes ci-dessous se lancent depuis la racine du projet. Les exemples de copie sont en PowerShell ; sous Linux/WSL 2, utiliser `cp .env.example .env` pour une installation neuve.
 
 ## Première installation locale
 
@@ -121,9 +124,10 @@ qu'il référençait déjà ; il ne détecte pas les volumes des autres installa
 Le titre HTML commun utilise `APP_NAME`, avec échappement Jinja. Les noms de
 l'application Cinéma, des tables, des dumps et du catalogue restent métier.
 
-La recette a été effectuée dans des conteneurs Linux sur Docker Desktop Windows.
-La compatibilité Windows 10 + Docker Engine sous WSL 2 reste à confirmer par
-une recette sur cet environnement précis.
+Les vérifications sur Docker Desktop Windows ont été complétées par la recette
+manuelle du 09/12/2026 sous Docker Engine dans WSL 2, avec MySQL et PostgreSQL.
+La compatibilité est validée sur cet environnement testé ; les particularités
+de permissions et de montages des autres installations restent à vérifier.
 
 ### 2. Démarrer
 
@@ -140,10 +144,10 @@ Ouvrir **http://localhost**, créer le premier compte, puis remettre :
 INITIALISATION_AUTORISEE=false
 ```
 
-Faire relire ce réglage :
+Faire relire ce réglage applicatif (lu par Python au démarrage) :
 
 ```powershell
-docker compose restart app
+docker compose -f compose.yaml -f compose.dev.yaml restart app
 ```
 
 Si la base est vide et l’initialisation fermée, l’accueil renvoie volontairement une erreur 403. Dès qu’un compte existe, cette page ne permet plus de créer un compte supplémentaire.
@@ -170,10 +174,14 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d
 
 Le code local est monté dans le conteneur : enregistrer puis actualiser manuellement le navigateur suffit pour HTML, CSS et JS. Gunicorn recharge les modules Python modifiés après un court délai. Le débogueur Flask reste désactivé.
 
-- Après modification de `requirements*.txt` ou du Dockerfile : relancer avec `--build`.
-- Après modification de Compose ou de ses variables d’environnement : réappliquer `up -d` avec les deux fichiers.
-- Après modification d’une option applicative de `.env` : redémarrer `app`.
-- Pour changer de moteur, arrêter les services avec l’ancien profil avant de modifier `DB_DRIVER` et `COMPOSE_PROFILES`, puis relancer. Ne pas supprimer les volumes.
+- Après modification de `requirements*.txt` ou du Dockerfile : reconstruire et relancer avec `up -d --build`.
+- Après modification d’une option lue uniquement par Python dans `.env` (`APP_NAME`, paramètres TMDB, `LOG_LEVEL`, `INITIALISATION_AUTORISEE`, etc.) : `docker compose -f compose.yaml -f compose.dev.yaml restart app` suffit pour la relire.
+- Après modification de Compose ou d’une valeur injectée dans les conteneurs (`COMPOSE_PROFILES`, `WEB_BIND`, `SITE_ADDRESS`, `COOKIE_SECURE`, paramètres SQL, etc.) : exécuter `docker compose -f compose.yaml -f compose.dev.yaml up -d`. Compose recrée les services dont la configuration a changé ; un simple `restart` ne renouvelle pas leur environnement.
+- Pour changer de moteur, arrêter les services avec l’ancien profil avant de modifier ensemble `DB_DRIVER` et `COMPOSE_PROFILES`, puis exécuter `up -d` avec les deux fichiers. Ne pas supprimer les volumes. Les réglages SQL doivent correspondre à la base sélectionnée.
+
+La modification de `DB_USER`, `PASSWORD` ou `DATABASE` dans `.env` ne renomme pas les comptes ou bases déjà présents dans un volume : les variables d’initialisation des images SQL concernent une base neuve. Un changement de `COMPOSE_PROJECT_NAME` peut également sélectionner d’autres volumes.
+
+Si l’éditeur remplace physiquement le fichier `.env` et que sa nouvelle version n’est pas visible dans le montage, recréer `app` avec `docker compose -f compose.yaml -f compose.dev.yaml up -d --no-deps --force-recreate app`. Cette commande ciblée ne remplace pas le `up -d` complet nécessaire lors d’un changement de moteur.
 
 En production, utiliser uniquement `compose.yaml` : le code provient de l’image construite.
 
@@ -234,8 +242,9 @@ de films au JavaScript sous forme de JSON. Le bouton reste désactivé pendant
 la requête. Le verrou du générateur protège également les appels concurrents
 provenant du terminal ou d’autres sessions.
 
-En cas de succès, ouvrir ou recharger manuellement `dist/index.html`. En cas
-d’échec, consulter `logs/app.log` : les détails techniques restent dans le
+En cas de succès, utiliser **Voir le catalogue** (onglet `target_catalogue`) ou
+ouvrir/recharger manuellement `dist/index.html`. En cas d’échec depuis
+l’administration, consulter `/app/logs/app.log` dans le conteneur : les détails techniques restent dans le
 journal, tandis que l’interface affiche un message public. Ne pas publier un
 export après un échec. Le terminal conserve son message d’erreur et son code
 de sortie non nul. L’export reste synchrone : un très gros catalogue peut
@@ -247,7 +256,10 @@ annoncé et le contenu de `dist/index.html`. Dans les outils réseau du navigate
 une requête sans jeton CSRF valide doit être rejetée ; une session non authentifiée
 ne doit pas pouvoir générer de catalogue.
 
-La publication GitHub Pages et son automatisation restent hors de cette étape.
+La publication du catalogue statique sur GitHub Pages et son déploiement
+automatique via GitHub Actions ont été validés en V1.1.0. Seuls les fichiers
+publics générés sont destinés à cette publication, sans base SQL, compte
+utilisateur ni secret. Le site publié fonctionne sans serveur Flask.
 
 ## Journaux et diagnostic
 
@@ -272,7 +284,7 @@ docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -T app pyt
 docker compose -f compose.yaml -f compose.dev.yaml run --rm --no-deps -T app python -B -m pytest tests -v -ra -p no:cacheprovider --basetemp=/tmp/pytest --db-driver=postgresql 2>&1 | Out-File tests_postgresql.txt -Encoding utf8
 ```
 
-Dernière vérification : voir [le bilan des tests](docs/verification-publication.txt). Les rapports détaillés sont locaux et exclus de Git. Le dossier contient également `tests/test_tmdb_ui.cjs`, une suite complémentaire utilisant le lanceur de tests Node (`node --test tests/test_tmdb_ui.cjs`), non incluse dans pytest et ne validant pas le rendu réel du navigateur.
+Pour les résultats automatisés et leur périmètre historique, voir [le bilan des tests](docs/verification-publication.txt). La recette manuelle locale complémentaire du 09/12/2026 est validée sous WSL 2 avec les deux moteurs. Les rapports détaillés sont locaux et exclus de Git. Les suites JavaScript complémentaires se lancent avec `node --test tests/test_tmdb_ui.cjs tests/test_catalogue_ui.cjs`. Elles ne sont pas incluses dans pytest et ne valident pas le rendu réel du navigateur.
 
 ## Repères dans le code
 
@@ -288,7 +300,16 @@ Dernière vérification : voir [le bilan des tests](docs/verification-publicatio
 | `docker_app.py` | Adaptation WSGI derrière Caddy |
 | `tests/` | Tests automatisés |
 
-Un contrôleur expose `execute()` et peut déclarer `METHODES_HTTP` et `FORMAT_REPONSE`. Il transmet des résultats et un formulaire au routeur. Un simple formulaire, tel que `FilmForm`, n’est pas une route exécutable.
+Pour les contrôleurs exécutés par le routeur dynamique, les déclarations **`METHODES_HTTP` et `FORMAT_REPONSE` sont obligatoires dans la convention du projet** : elles explicitent les méthodes autorisées et le format HTML ou JSON. Un contrôleur expose `execute()` et transmet des résultats et un formulaire au routeur. Un simple formulaire, tel que `FilmForm`, n’est pas une route exécutable ; les routes Blueprint suivent leur propre déclaration Flask.
+
+Les commentaires pédagogiques de `Controllers/private/ListeFilm.py` ont été reproduits à l’identique au-dessus des déclarations concernées : **20 commentaires ajoutés dans 10 autres fichiers**, sans modification des instructions Python. Ils rappellent cette obligation :
+
+```python
+# Obligatoire : méthodes HTTP autorisées pour ce contrôleur.
+# Obligatoire : format de la réponse produite par ce contrôleur.
+```
+
+Cette règle de déclaration explicite ne signifie pas qu’un nouveau contrôle bloquant a été ajouté au routeur.
 
 ## Préparer un VPS
 
@@ -326,17 +347,18 @@ Les modifications des dumps ne migrent pas les bases déjà créées. La convers
 
 Le `.env`, ses copies, les clés privées, les journaux, les rapports locaux et les dumps contenant des données sont exclus. Seuls `.env.example` et les dumps `.example.sql` sont destinés à être publiés. Ne jamais mettre de vrais secrets dans ces modèles.
 
-Le code est déjà publié dans un dépôt GitHub privé ; la release v1.0.0 reste à préparer. Voir [CHANGELOG.md](CHANGELOG.md) pour le contenu de cette version. Aucune licence de réutilisation n’a encore été choisie ; elle devra être définie par l’auteur avant diffusion.
+Les versions V1.0.0 et V1.1.0 sont publiées depuis les 27/11/2026 et 01/12/2026. La V1.1.1 a terminé sa recette locale le 09/12/2026 ; sa publication officielle reste à effectuer. Voir [CHANGELOG.md](CHANGELOG.md) pour le contenu de chaque version. Aucune licence de réutilisation n’a encore été choisie ; elle devra être définie par l’auteur avant diffusion.
 
-## Évolutions prévues — V1.1.0
+## Exercice réservé aux stagiaires — Affiches
 
-Le générateur autonome décrit ci-dessus est disponible sur la version de développement. Les évolutions suivantes restent **non implémentées** :
+La récupération d’affiches via une API externe, leur stockage local et
+l’enregistrement de leur chemin en base restent réservés aux stagiaires.
+Ces traitements ne sont pas fournis par le framework. L’image générique et
+les contrôles des futures images locales sont conservés dans le générateur.
 
-- Récupération d’affiches de films via une API externe, stockage local des images et enregistrement de leur chemin en base de données.
-- Publication du catalogue sur GitHub Pages.
-- Automatisation de la publication via GitHub Actions (CI/CD).
-
-L’objectif est de permettre à chaque stagiaire de publier le résultat de son travail sans nécessiter d’hébergement applicatif payant.
+La génération statique, GitHub Pages et GitHub Actions sont déjà validés en
+V1.1.0 : ils permettent de publier le résultat du travail sans hébergement
+applicatif payant.
 
 ## Perspectives pédagogiques — Second projet
 
@@ -348,7 +370,7 @@ Un futur projet pédagogique distinct pourra s’appuyer sur ce framework pour a
 - Les tests et la documentation d’API avec Postman.
 - La communication entre deux applications indépendantes sous Docker.
 
-Ces perspectives sont **hors périmètre de la V1.0.0 et de la V1.1.0** et ne constituent pas des fonctionnalités déjà implémentées.
+Ces perspectives sont **hors périmètre des V1.0.0, V1.1.0 et V1.1.1** et ne constituent pas des fonctionnalités déjà implémentées.
 
 
 ### Séparation entre noyau et fonctionnalités métier
@@ -373,7 +395,8 @@ Les variables internes sont désormais `APP_DOCKER`, `APP_PROFILES` et
 anciens noms n'est conservé. Une installation personnalisée doit adapter les
 variables qu'elle injecte directement dans le conteneur.
 
-En développement, arrêter uniquement `app` avant de mettre à jour le code monté,
+Pour cette transition de noms de variables uniquement, en développement,
+arrêter `app` avant de mettre à jour le code monté,
 puis recréer ce service pour renouveler son environnement :
 
 ```powershell

@@ -2,7 +2,7 @@
 
 Ce document décrit les versions publiées et les évolutions en cours de JiJou Framework.
 
-## 1.1.1 — en préparation
+## 1.1.1 — recette locale validée le 09/12/2026, publiée le 09/12/2026
 
 - Identifiant SQL `DB_USER` indépendant du compte système `USER`, pour MySQL et PostgreSQL.
 - Points de montage présents après clonage grâce aux marqueurs de `logs/` et `dist/` ; sorties ignorées et marqueur préservé à la génération.
@@ -11,18 +11,24 @@ Ce document décrit les versions publiées et les évolutions en cours de JiJou 
 - Noms de volumes génériques préfixés par Compose ; noms physiques historiques préservés dans la variante legacy.
 - Utilisateur Linux `appuser` (UID 10001 inchangé), mode `APP_DEV` et titre commun issu de `APP_NAME`.
 - Documentation et tests actualisés. Aucune migration des données ni nouvelle fonctionnalité métier.
-- Recette Windows 10 / Docker Engine sous WSL 2 encore nécessaire avant certification de cet environnement.
+- Recette manuelle locale validée le 09/12/2026 avec MySQL et PostgreSQL sous Docker Engine dans WSL 2, sur l’environnement testé ; pas de certification générale de toutes les configurations.
+- Génération et consultation du catalogue statique validées.
+- Déclarations `METHODES_HTTP` et `FORMAT_REPONSE` obligatoires pour les contrôleurs concernés par le routeur dynamique, selon la convention du projet ; aucun nouveau contrôle bloquant ajouté au routeur.
+- Commentaires pédagogiques de `ListeFilm.py` reproduits à l’identique : 20 commentaires ajoutés dans 10 autres fichiers, sans changement des instructions Python.
+- Consignes clarifiées : redémarrage pour les options lues uniquement par Python, recréation via Compose pour les variables injectées dans les conteneurs.
+- Publication officielle à effectuer ; déploiement dynamique sur VPS toujours non testé.
 
-## 1.1.0 — en cours
+## 1.1.0 — publiée le 01/12/2026
 
 - Générateur statique autonome Python/Jinja, compatible MySQL et PostgreSQL, avec export dans `dist/`.
 - Sélection explicite des données publiques, affiche générique et contrôles des futures images locales.
 - Bouton privé « Générer mon site » : POST protégé par CSRF, retour JSON et erreurs journalisées.
 - Réutilisation du même générateur depuis le terminal et l’administration, avec verrou commun.
 - Tests du circuit HTTP, du JavaScript et de la génération ; recette automatisée sur des bases temporaires des deux moteurs.
-- Téléchargement des affiches réservé aux stagiaires ; publication Pages et automatisation non implémentées.
+- Publication du catalogue sur GitHub Pages et déploiement automatique via GitHub Actions validés en V1.1.0.
+- Récupération des affiches, stockage local et chemins en base toujours réservés à l’exercice des stagiaires.
 
-## 1.0.0 — publiée
+## 1.0.0 — publiée le 27/11/2026
 
 ### Fonctionnalités
 
