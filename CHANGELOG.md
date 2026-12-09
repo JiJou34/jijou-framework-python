@@ -16,7 +16,7 @@ Ce document décrit les versions publiées et les évolutions en cours de JiJou 
 - Déclarations `METHODES_HTTP` et `FORMAT_REPONSE` obligatoires pour les contrôleurs concernés par le routeur dynamique, selon la convention du projet ; aucun nouveau contrôle bloquant ajouté au routeur.
 - Commentaires pédagogiques de `ListeFilm.py` reproduits à l’identique : 20 commentaires ajoutés dans 10 autres fichiers, sans changement des instructions Python.
 - Consignes clarifiées : redémarrage pour les options lues uniquement par Python, recréation via Compose pour les variables injectées dans les conteneurs.
-- Publication officielle à effectuer ; déploiement dynamique sur VPS toujours non testé.
+- Déploiement dynamique sur VPS toujours non testé.
 
 ## 1.1.0 — publiée le 01/12/2026
 

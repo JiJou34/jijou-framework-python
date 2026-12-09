@@ -4,7 +4,7 @@ Framework pédagogique destiné aux stagiaires **CDA — Concepteur Développeur
 
 ## Version actuelle — V1.1.1, publiée le 09/12/2026
 
-La **V1.0.0 a été publiée le 27/11/2026** et la **V1.1.0 le 01/12/2026**. La recette locale de la **V1.1.1 a été validée le 09/12/2026** ; sa publication officielle est imminente. Le répertoire de travail officiel est `jijou-framework-python`.
+La **V1.0.0 a été publiée le 27/11/2026** et la **V1.1.0 le 01/12/2026**. La recette locale de la **V1.1.1 a été validée le 09/12/2026** ; sa publication officielle intervient le 09/12/2026. Le répertoire de travail officiel est `jijou-framework-python`.
 
 La recette manuelle du 09/12/2026 valide **Docker Engine sous WSL 2 avec MySQL et PostgreSQL sur l’environnement testé**, ainsi que la génération et la consultation du catalogue statique. Cette validation ne vaut pas certification de toutes les configurations Windows/WSL/Linux.
 
@@ -347,7 +347,7 @@ Les modifications des dumps ne migrent pas les bases déjà créées. La convers
 
 Le `.env`, ses copies, les clés privées, les journaux, les rapports locaux et les dumps contenant des données sont exclus. Seuls `.env.example` et les dumps `.example.sql` sont destinés à être publiés. Ne jamais mettre de vrais secrets dans ces modèles.
 
-Les versions V1.0.0 et V1.1.0 sont publiées depuis les 27/11/2026 et 01/12/2026. La V1.1.1 a terminé sa recette locale le 09/12/2026 ; sa publication officielle reste à effectuer. Voir [CHANGELOG.md](CHANGELOG.md) pour le contenu de chaque version. Aucune licence de réutilisation n’a encore été choisie ; elle devra être définie par l’auteur avant diffusion.
+Les versions V1.0.0 et V1.1.0 sont publiées depuis les 27/11/2026 et 01/12/2026. La V1.1.1 a terminé sa recette locale le 09/12/2026 ; sa publication officielle intervient le 09/12/2026. Voir [CHANGELOG.md](CHANGELOG.md) pour le contenu de chaque version. Aucune licence de réutilisation n’a encore été choisie ; elle devra être définie par l’auteur avant diffusion.
 
 ## Exercice réservé aux stagiaires — Affiches
 
